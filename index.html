@@ -4,6 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>CYD Media — Trường Cao đẳng Y tế Đồng Nai</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="./logo.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./logo.png" />
+  <link rel="apple-touch-icon" href="./logo.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -45,14 +48,12 @@
       text-decoration: none;
     }
 
-    /* KHUNG CUỘN FULL MÀN HÌNH */
     .snap-container {
       height: 100dvh;
       overflow-y: hidden;
       position: relative;
     }
 
-    /* HEADER CỐ ĐỊNH */
     header {
       position: fixed;
       top: 0;
@@ -109,7 +110,6 @@
       color: var(--text-muted);
     }
 
-    /* THANH MENU 4 Ô */
     .nav-links {
       display: flex;
       align-items: center;
@@ -146,7 +146,6 @@
       display: none;
     }
 
-    /* MỖI MỤC PHỦ KÍN 100% KHUNG HÌNH */
     .full-section {
       position: relative;
       height: 100dvh;
@@ -214,7 +213,6 @@
       border-color: var(--accent);
     }
 
-    /* MỤC 1: CỔNG TRUY CẬP */
     .hero {
       text-align: center;
     }
@@ -327,7 +325,6 @@
       width: 100%;
     }
 
-    /* MỤC 2: VỀ CLB */
     .about-section::before {
       background: linear-gradient(180deg, rgba(7, 11, 20, 0.86) 0%, rgba(11, 18, 34, 0.8) 50%, rgba(7, 11, 20, 0.9) 100%);
     }
@@ -388,7 +385,6 @@
       color: var(--text-secondary);
     }
 
-    /* MỤC 3: THAM GIA CLB */
     .recruit-section::before {
       background: linear-gradient(120deg, rgba(7, 11, 20, 0.9) 0%, rgba(10, 22, 42, 0.8) 55%, rgba(2, 132, 199, 0.35) 100%);
     }
@@ -418,7 +414,6 @@
       font-size: 14.5px;
     }
 
-    /* MỤC 4: ĐƠN VỊ + FOOTER */
     .school-section {
       padding-bottom: 72px;
     }
@@ -464,7 +459,6 @@
       color: var(--text-secondary);
     }
 
-    /* DÃY THÔNG TIN CUỐI CÙNG (FOOTER) */
     .section-footer {
       position: absolute;
       bottom: 0;
@@ -492,7 +486,6 @@
       gap: 16px;
     }
 
-    /* CHẤM CHỈ BÁO BÊN PHẢI */
     .side-dots {
       position: fixed;
       right: 16px;
@@ -520,7 +513,6 @@
       transform: scale(1.35);
     }
 
-    /* MODAL ĐĂNG KÝ */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -612,7 +604,6 @@
       margin-bottom: 8px;
     }
 
-    /* NÚT NỔI MESSENGER & FACEBOOK */
     .floating-social {
       position: fixed;
       bottom: 74px;
@@ -646,7 +637,6 @@
       background: #1877f2;
     }
 
-    /* TÙY CHỈNH CHO ĐIỆN THOẠI */
     @media (max-width: 780px) {
       .nav-wrap {
         padding: 0 10px;
@@ -739,7 +729,6 @@
       .school-section {
         padding-bottom: 86px;
       }
-      /* CĂN GIỮA TUYỆT ĐỐI DÃY FOOTER TRÊN ĐIỆN THOẠI */
       .footer-wrap {
         flex-direction: column;
         justify-content: center;
@@ -762,7 +751,6 @@
 </head>
 <body>
 
-  <!-- HEADER -->
   <header>
     <div class="nav-wrap">
       <a class="brand" onclick="goToPage(0)" style="cursor:pointer;">
@@ -794,7 +782,6 @@
     </div>
   </header>
 
-  <!-- CHẤM CHỈ BÁO MỤC ĐANG XEM -->
   <div class="side-dots" id="sideDots">
     <span data-index="0" class="side-dot active" onclick="goToPage(0)"></span>
     <span data-index="1" class="side-dot" onclick="goToPage(1)"></span>
@@ -802,10 +789,8 @@
     <span data-index="3" class="side-dot" onclick="goToPage(3)"></span>
   </div>
 
-  <!-- KHUNG CUỘN TỪNG MÀN HÌNH -->
   <main class="snap-container" id="snapContainer">
 
-    <!-- 1. CỔNG TRUY CẬP -->
     <section id="trang-chu" class="full-section hero">
       <div class="container">
         <div class="badge">CLB Truyền thông & Nhiếp ảnh Sinh viên</div>
@@ -840,7 +825,6 @@
       </div>
     </section>
 
-    <!-- 2. VỀ CLB -->
     <section id="gioi-thieu" class="full-section about-section">
       <div class="container">
         <div class="section-head">
@@ -868,7 +852,6 @@
       </div>
     </section>
 
-    <!-- 3. THAM GIA CLB -->
     <section id="tuyen-thanh-vien" class="full-section recruit-section">
       <div class="container">
         <div class="recruit-box">
@@ -883,7 +866,6 @@
       </div>
     </section>
 
-    <!-- 4. ĐƠN VỊ -->
     <section id="don-vi" class="full-section school-section">
       <div class="container">
         <div class="school-card">
@@ -912,7 +894,6 @@
 
   </main>
 
-  <!-- MODAL ĐĂNG KÝ THÀNH VIÊN -->
   <div id="joinModal" class="modal-backdrop" onclick="handleBackdropClick(event)">
     <div class="modal-dialog" role="dialog" aria-modal="true">
       <button type="button" class="modal-close" aria-label="Đóng" onclick="closeJoinModal()">&times;</button>
@@ -947,7 +928,6 @@
     </div>
   </div>
 
-  <!-- NÚT NỔI MESSENGER & FACEBOOK -->
   <div class="floating-social">
     <a id="fab-messenger" href="https://m.me/61551879332776" target="_blank" rel="noopener" class="fab-btn fab-messenger" aria-label="Nhắn tin Messenger">
       <svg width="23" height="23" viewBox="0 0 24 24" fill="currentColor">
@@ -963,6 +943,8 @@
   </div>
 
   <script>
+    const MOBILE_BREAKPOINT = 780;
+
     const CONFIG = {
       mediaRepoUrl: "https://cydmedia-web.github.io/album/",
       internalAppUrl: "https://cydmedia-web.github.io/cydmedia/",
@@ -970,12 +952,46 @@
       facebookPageUrl: "https://www.facebook.com/61551879332776/",
       messengerUrl: "https://m.me/61551879332776",
       backgrounds: {
-        hero: "https://images.unsplash.com/photo-1516035069371-29a1b244cc32?auto=format&fit=crop&w=1920&q=80",
-        about: "https://images.unsplash.com/photo-1492691527719-9d1e07e534b4?auto=format&fit=crop&w=1920&q=80",
-        recruit: "https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=1920&q=80",
-        school: "https://images.unsplash.com/photo-1562774053-701939374585?auto=format&fit=crop&w=1920&q=80"
+        // Bộ ảnh ngang cho máy tính
+        desktop: {
+          hero: "https://images.unsplash.com/photo-1516035069371-29a1b244cc32?auto=format&fit=crop&w=1920&q=80",
+          about: "https://images.unsplash.com/photo-1492691527719-9d1e07e534b4?auto=format&fit=crop&w=1920&q=80",
+          recruit: "https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=1920&q=80",
+          school: "https://images.unsplash.com/photo-1562774053-701939374585?auto=format&fit=crop&w=1920&q=80"
+        },
+        // Bộ ảnh dọc riêng cho điện thoại
+        mobile: {
+          hero: "https://images.unsplash.com/photo-1516035069371-29a1b244cc32?auto=format&fit=crop&w=900&h=1600&q=80",
+          about: "https://images.unsplash.com/photo-1492691527719-9d1e07e534b4?auto=format&fit=crop&w=900&h=1600&q=80",
+          recruit: "https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=900&h=1600&q=80",
+          school: "https://images.unsplash.com/photo-1562774053-701939374585?auto=format&fit=crop&w=900&h=1600&q=80"
+        }
       }
     };
+
+    let currentBgMode = null;
+
+    function applyBackgrounds() {
+      const isMobile = window.innerWidth <= MOBILE_BREAKPOINT;
+      const mode = isMobile ? "mobile" : "desktop";
+      if (mode === currentBgMode) return;
+      currentBgMode = mode;
+
+      const set = CONFIG.backgrounds[mode];
+      const sectionBgMap = {
+        "trang-chu": set.hero,
+        "gioi-thieu": set.about,
+        "tuyen-thanh-vien": set.recruit,
+        "don-vi": set.school
+      };
+
+      Object.entries(sectionBgMap).forEach(([id, url]) => {
+        const el = document.getElementById(id);
+        if (el && url) {
+          el.style.backgroundImage = `url('${url}')`;
+        }
+      });
+    }
 
     let currentPage = 0;
     let isAnimating = false;
@@ -1006,19 +1022,8 @@
     }
 
     document.addEventListener("DOMContentLoaded", () => {
-      // Gán ảnh nền
-      const sectionBgMap = {
-        "trang-chu": CONFIG.backgrounds.hero,
-        "gioi-thieu": CONFIG.backgrounds.about,
-        "tuyen-thanh-vien": CONFIG.backgrounds.recruit,
-        "don-vi": CONFIG.backgrounds.school
-      };
-      Object.entries(sectionBgMap).forEach(([id, url]) => {
-        const el = document.getElementById(id);
-        if (el && url) el.style.backgroundImage = `url('${url}')`;
-      });
+      applyBackgrounds();
 
-      // Gán link
       ["card-media-btn", "footer-media-link", "modal-media-btn"].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.href = CONFIG.mediaRepoUrl;
@@ -1034,7 +1039,6 @@
       const msgEl = document.getElementById("fab-messenger");
       if (msgEl) msgEl.href = CONFIG.messengerUrl;
 
-      // 1. Lăn chuột nhẹ trên máy tính -> nhảy trọn 1 trang
       window.addEventListener("wheel", (e) => {
         if (document.getElementById("joinModal").classList.contains("active")) return;
         if (isAnimating || Math.abs(e.deltaY) < 12) return;
@@ -1045,7 +1049,6 @@
         }
       }, { passive: true });
 
-      // 2. Vuốt nhẹ trên điện thoại -> nhảy trọn 1 trang
       let touchStartY = 0;
       window.addEventListener("touchstart", (e) => {
         touchStartY = e.touches[0].clientY;
@@ -1055,7 +1058,7 @@
         if (document.getElementById("joinModal").classList.contains("active")) return;
         if (isAnimating) return;
         const deltaY = touchStartY - e.changedTouches[0].clientY;
-        if (Math.abs(deltaY) < 35) return; // Vuốt nhẹ >= 35px là chuyển trang
+        if (Math.abs(deltaY) < 35) return;
         if (deltaY > 0) {
           goToPage(currentPage + 1);
         } else {
@@ -1063,7 +1066,6 @@
         }
       }, { passive: true });
 
-      // 3. Phím mũi tên lên/xuống trên bàn phím
       window.addEventListener("keydown", (e) => {
         if (document.getElementById("joinModal").classList.contains("active")) return;
         if (e.key === "ArrowDown" || e.key === "PageDown") {
@@ -1075,13 +1077,12 @@
         }
       });
 
-      // Cập nhật lại vị trí khi xoay màn hình / đổi cỡ cửa sổ
       window.addEventListener("resize", () => {
+        applyBackgrounds();
         container.scrollTop = sections[currentPage].offsetTop;
       });
     });
 
-    // Điều khiển Modal
     const joinModal = document.getElementById("joinModal");
     const stepQuestion = document.getElementById("stepQuestion");
     const rejectNotice = document.getElementById("rejectNotice");
