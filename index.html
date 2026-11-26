@@ -1,0 +1,1126 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CYD Media — Trường Cao đẳng Y tế Đồng Nai</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-main: #070b14;
+      --bg-glass: rgba(13, 20, 36, 0.76);
+      --border: rgba(255, 255, 255, 0.13);
+      --border-accent: rgba(56, 189, 248, 0.52);
+      --text-primary: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-strong: #0284c7;
+      --accent-glow: rgba(56, 189, 248, 0.28);
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --header-h: 64px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100%;
+      overflow: hidden;
+      font-family: 'Be Vietnam Pro', sans-serif;
+      background-color: var(--bg-main);
+      color: var(--text-primary);
+      line-height: 1.5;
+      overscroll-behavior: none;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    /* KHUNG CUỘN FULL MÀN HÌNH */
+    .snap-container {
+      height: 100dvh;
+      overflow-y: hidden;
+      position: relative;
+    }
+
+    /* HEADER CỐ ĐỊNH */
+    header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: var(--header-h);
+      z-index: 60;
+      background: rgba(7, 11, 20, 0.86);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 16px;
+      gap: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      flex-shrink: 0;
+    }
+
+    .brand-logo {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, var(--accent-strong), var(--accent));
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 13px;
+      color: #fff;
+      box-shadow: 0 4px 14px var(--accent-glow);
+    }
+
+    .brand-text strong {
+      display: block;
+      font-size: 15.5px;
+      font-weight: 700;
+      line-height: 1.15;
+    }
+
+    .brand-text span {
+      display: block;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    /* THANH MENU 4 Ô */
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      background: rgba(255, 255, 255, 0.04);
+      padding: 3px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+
+    .nav-links a {
+      padding: 6px 12px;
+      border-radius: 7px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      transition: background-color 0.2s ease, color 0.2s ease;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .nav-links a:hover {
+      color: var(--text-primary);
+    }
+
+    .nav-links a.active {
+      background: rgba(56, 189, 248, 0.22);
+      color: #7dd3fc;
+      font-weight: 600;
+      box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.45);
+    }
+
+    .label-short {
+      display: none;
+    }
+
+    /* MỖI MỤC PHỦ KÍN 100% KHUNG HÌNH */
+    .full-section {
+      position: relative;
+      height: 100dvh;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: calc(var(--header-h) + 20px) 0 32px;
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+    }
+
+    .full-section::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 20px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 18px;
+      border-radius: 11px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: transform 0.2s ease, filter 0.2s ease, background-color 0.2s ease;
+      font-family: inherit;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent-strong), var(--accent));
+      color: #fff;
+      box-shadow: 0 6px 20px var(--accent-glow);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.08);
+    }
+
+    .btn-outline {
+      background: rgba(255, 255, 255, 0.06);
+      backdrop-filter: blur(8px);
+      border-color: rgba(255, 255, 255, 0.18);
+      color: var(--text-primary);
+    }
+
+    .btn-outline:hover {
+      background: rgba(255, 255, 255, 0.14);
+      border-color: var(--accent);
+    }
+
+    /* MỤC 1: CỔNG TRUY CẬP */
+    .hero {
+      text-align: center;
+    }
+
+    .hero::before {
+      background:
+        radial-gradient(circle at 50% 20%, rgba(2, 132, 199, 0.25), transparent 58%),
+        linear-gradient(180deg, rgba(7, 11, 20, 0.72) 0%, rgba(7, 11, 20, 0.88) 100%);
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 5px 14px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.75);
+      border: 1px solid rgba(56, 189, 248, 0.38);
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+
+    .hero h1 {
+      font-size: clamp(26px, 4.4vw, 48px);
+      font-weight: 800;
+      line-height: 1.18;
+      max-width: 780px;
+      margin: 0 auto 10px;
+    }
+
+    .hero h1 span {
+      background: linear-gradient(135deg, #bae6fd, #38bdf8);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero p.lead {
+      font-size: 14.5px;
+      color: var(--text-secondary);
+      max-width: 580px;
+      margin: 0 auto 28px;
+    }
+
+    .gateway-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 18px;
+      max-width: 860px;
+      margin: 0 auto;
+      text-align: left;
+    }
+
+    .gateway-card {
+      background: var(--bg-glass);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .gateway-card.featured {
+      border-color: var(--border-accent);
+      background: linear-gradient(155deg, rgba(2, 132, 199, 0.25), rgba(13, 20, 36, 0.86) 65%);
+    }
+
+    .gateway-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--accent);
+    }
+
+    .card-tag {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 3px 9px;
+      border-radius: 6px;
+      margin-bottom: 8px;
+      width: fit-content;
+    }
+
+    .tag-public {
+      background: rgba(56, 189, 248, 0.2);
+      color: #7dd3fc;
+    }
+
+    .tag-internal {
+      background: rgba(255, 255, 255, 0.1);
+      color: var(--text-secondary);
+    }
+
+    .gateway-card h2 {
+      font-size: 19px;
+      font-weight: 700;
+      margin-bottom: 5px;
+    }
+
+    .gateway-card p {
+      font-size: 13.5px;
+      color: var(--text-secondary);
+    }
+
+    .gateway-card .btn {
+      width: 100%;
+    }
+
+    /* MỤC 2: VỀ CLB */
+    .about-section::before {
+      background: linear-gradient(180deg, rgba(7, 11, 20, 0.86) 0%, rgba(11, 18, 34, 0.8) 50%, rgba(7, 11, 20, 0.9) 100%);
+    }
+
+    .section-head {
+      margin-bottom: 24px;
+    }
+
+    .section-head .eyebrow {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      margin-bottom: 4px;
+    }
+
+    .section-head h3 {
+      font-size: clamp(23px, 3.2vw, 32px);
+      font-weight: 800;
+    }
+
+    .section-head p {
+      color: var(--text-secondary);
+      max-width: 580px;
+      margin-top: 6px;
+      font-size: 14px;
+    }
+
+    .services-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+
+    .service-card {
+      background: var(--bg-glass);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .service-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--border-accent);
+    }
+
+    .service-card h4 {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .service-card p {
+      font-size: 13.5px;
+      color: var(--text-secondary);
+    }
+
+    /* MỤC 3: THAM GIA CLB */
+    .recruit-section::before {
+      background: linear-gradient(120deg, rgba(7, 11, 20, 0.9) 0%, rgba(10, 22, 42, 0.8) 55%, rgba(2, 132, 199, 0.35) 100%);
+    }
+
+    .recruit-box {
+      background: rgba(13, 20, 36, 0.76);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border-accent);
+      border-radius: var(--radius-lg);
+      padding: 34px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 22px;
+      flex-wrap: wrap;
+    }
+
+    .recruit-box h3 {
+      font-size: clamp(22px, 3vw, 30px);
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+
+    .recruit-box p {
+      color: var(--text-secondary);
+      max-width: 540px;
+      font-size: 14.5px;
+    }
+
+    /* MỤC 4: ĐƠN VỊ + FOOTER */
+    .school-section {
+      padding-bottom: 72px;
+    }
+
+    .school-section::before {
+      background: linear-gradient(180deg, rgba(7, 11, 20, 0.85) 0%, rgba(7, 11, 20, 0.94) 100%);
+    }
+
+    .school-card {
+      background: rgba(15, 23, 42, 0.78);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .school-info {
+      max-width: 660px;
+    }
+
+    .school-info .label {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      margin-bottom: 4px;
+    }
+
+    .school-info h4 {
+      font-size: clamp(19px, 2.5vw, 24px);
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .school-info p {
+      font-size: 14px;
+      color: var(--text-secondary);
+    }
+
+    /* DÃY THÔNG TIN CUỐI CÙNG (FOOTER) */
+    .section-footer {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 2;
+      border-top: 1px solid var(--border);
+      background: rgba(5, 8, 15, 0.86);
+      padding: 12px 0;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .footer-wrap {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .footer-links {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+    }
+
+    /* CHẤM CHỈ BÁO BÊN PHẢI */
+    .side-dots {
+      position: fixed;
+      right: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 55;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .side-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.25);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      transition: transform 0.2s ease, background-color 0.2s ease;
+      cursor: pointer;
+    }
+
+    .side-dot.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      transform: scale(1.35);
+    }
+
+    /* MODAL ĐĂNG KÝ */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(3, 7, 18, 0.82);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.active {
+      display: flex;
+    }
+
+    .modal-dialog {
+      background: #111827;
+      border: 1px solid var(--border-accent);
+      border-radius: var(--radius-lg);
+      width: 100%;
+      max-width: 460px;
+      padding: 24px;
+      position: relative;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 14px;
+      right: 16px;
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      font-size: 22px;
+      cursor: pointer;
+    }
+
+    .modal-question {
+      font-size: 14.5px;
+      color: var(--text-primary);
+      margin: 14px 0 12px;
+      font-weight: 500;
+    }
+
+    .radio-group {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .radio-option {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.03);
+      cursor: pointer;
+      font-size: 14px;
+    }
+
+    .radio-option input[type="radio"] {
+      accent-color: var(--accent);
+      width: 17px;
+      height: 17px;
+    }
+
+    .reject-notice {
+      display: none;
+      background: rgba(248, 250, 252, 0.04);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      margin-top: 10px;
+    }
+
+    .reject-notice h4 {
+      font-size: 15.5px;
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+
+    .reject-notice p {
+      font-size: 13.5px;
+      color: var(--text-secondary);
+      margin-bottom: 8px;
+    }
+
+    /* NÚT NỔI MESSENGER & FACEBOOK */
+    .floating-social {
+      position: fixed;
+      bottom: 74px;
+      right: 16px;
+      z-index: 90;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .fab-btn {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      color: #fff;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.5);
+      transition: transform 0.2s ease;
+    }
+
+    .fab-btn:hover {
+      transform: translateY(-2px) scale(1.05);
+    }
+
+    .fab-messenger {
+      background: linear-gradient(135deg, #00b2ff 0%, #006aff 55%, #a033ff 100%);
+    }
+
+    .fab-facebook {
+      background: #1877f2;
+    }
+
+    /* TÙY CHỈNH CHO ĐIỆN THOẠI */
+    @media (max-width: 780px) {
+      .nav-wrap {
+        padding: 0 10px;
+        gap: 6px;
+      }
+      .brand-logo {
+        width: 30px;
+        height: 30px;
+        font-size: 11px;
+      }
+      .brand-text strong {
+        font-size: 13px;
+      }
+      .brand-text span {
+        display: none;
+      }
+      .label-full {
+        display: none;
+      }
+      .label-short {
+        display: inline;
+      }
+      .nav-links {
+        gap: 2px;
+        padding: 2px;
+      }
+      .nav-links a {
+        padding: 5px 7px;
+        font-size: 11.5px;
+      }
+      .full-section {
+        padding: calc(var(--header-h) + 12px) 0 24px;
+      }
+      .hero h1 {
+        font-size: 22px;
+        margin-bottom: 6px;
+      }
+      .hero p.lead {
+        font-size: 12.5px;
+        margin-bottom: 14px;
+      }
+      .badge {
+        font-size: 11px;
+        padding: 4px 10px;
+        margin-bottom: 8px;
+      }
+      .gateway-grid,
+      .services-grid {
+        grid-template-columns: 1fr;
+        gap: 10px;
+      }
+      .gateway-card {
+        padding: 14px;
+        gap: 10px;
+      }
+      .gateway-card h2 {
+        font-size: 16px;
+        margin-bottom: 2px;
+      }
+      .gateway-card p {
+        font-size: 12.5px;
+      }
+      .gateway-card .btn {
+        padding: 9px 14px;
+        font-size: 13px;
+      }
+      .section-head {
+        margin-bottom: 12px;
+      }
+      .section-head h3 {
+        font-size: 19px;
+      }
+      .section-head p {
+        font-size: 12.5px;
+      }
+      .service-card {
+        padding: 13px 15px;
+      }
+      .service-card h4 {
+        font-size: 14.5px;
+        margin-bottom: 3px;
+      }
+      .service-card p {
+        font-size: 12px;
+      }
+      .recruit-box,
+      .school-card {
+        padding: 20px 18px;
+      }
+      .school-section {
+        padding-bottom: 86px;
+      }
+      /* CĂN GIỮA TUYỆT ĐỐI DÃY FOOTER TRÊN ĐIỆN THOẠI */
+      .footer-wrap {
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        text-align: center;
+        gap: 4px;
+      }
+      .footer-links {
+        gap: 18px;
+      }
+      .side-dots {
+        display: none;
+      }
+      .floating-social {
+        bottom: 78px;
+        right: 12px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- HEADER -->
+  <header>
+    <div class="nav-wrap">
+      <a class="brand" onclick="goToPage(0)" style="cursor:pointer;">
+        <div class="brand-logo">CYD</div>
+        <div class="brand-text">
+          <strong>CYD Media</strong>
+          <span>Trường CĐ Y tế Đồng Nai</span>
+        </div>
+      </a>
+
+      <nav class="nav-links" id="topNav">
+        <a data-index="0" class="active" onclick="goToPage(0)">
+          <span class="label-full">Cổng truy cập</span>
+          <span class="label-short">Cổng</span>
+        </a>
+        <a data-index="1" onclick="goToPage(1)">
+          <span class="label-full">Về CLB</span>
+          <span class="label-short">Về CLB</span>
+        </a>
+        <a data-index="2" onclick="goToPage(2)">
+          <span class="label-full">Tham gia</span>
+          <span class="label-short">Tham gia</span>
+        </a>
+        <a data-index="3" onclick="goToPage(3)">
+          <span class="label-full">Đơn vị</span>
+          <span class="label-short">Đơn vị</span>
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- CHẤM CHỈ BÁO MỤC ĐANG XEM -->
+  <div class="side-dots" id="sideDots">
+    <span data-index="0" class="side-dot active" onclick="goToPage(0)"></span>
+    <span data-index="1" class="side-dot" onclick="goToPage(1)"></span>
+    <span data-index="2" class="side-dot" onclick="goToPage(2)"></span>
+    <span data-index="3" class="side-dot" onclick="goToPage(3)"></span>
+  </div>
+
+  <!-- KHUNG CUỘN TỪNG MÀN HÌNH -->
+  <main class="snap-container" id="snapContainer">
+
+    <!-- 1. CỔNG TRUY CẬP -->
+    <section id="trang-chu" class="full-section hero">
+      <div class="container">
+        <div class="badge">CLB Truyền thông & Nhiếp ảnh Sinh viên</div>
+        <h1>Lưu giữ khoảnh khắc cùng <span>CYD Media</span></h1>
+        <p class="lead">
+          Đội ngũ truyền thông sinh viên Trường Cao đẳng Y tế Đồng Nai — ghi lại dấu ấn sự kiện, chân dung và sức trẻ học đường.
+        </p>
+
+        <div class="gateway-grid">
+          <div class="gateway-card featured">
+            <div>
+              <span class="card-tag tag-public">Khách hàng & Sinh viên</span>
+              <h2>Kho Phương Tiện</h2>
+              <p>Tìm kiếm, xem trước và tải nhanh ảnh, video sự kiện chất lượng cao.</p>
+            </div>
+            <a id="card-media-btn" href="https://cydmedia-web.github.io/album/" target="_blank" rel="noopener" class="btn btn-primary">
+              Vào Kho Phương Tiện →
+            </a>
+          </div>
+
+          <div class="gateway-card">
+            <div>
+              <span class="card-tag tag-internal">Thành viên CLB</span>
+              <h2>Hệ thống Nội bộ</h2>
+              <p>Điểm danh hoạt động, quản lý hồ sơ thành viên và theo dõi điểm cống hiến.</p>
+            </div>
+            <a id="card-internal-btn" href="https://cydmedia-web.github.io/cydmedia/" target="_blank" rel="noopener" class="btn btn-outline">
+              🔒 Vào Cổng Nội Bộ
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. VỀ CLB -->
+    <section id="gioi-thieu" class="full-section about-section">
+      <div class="container">
+        <div class="section-head">
+          <div class="eyebrow">Về CLB</div>
+          <h3>Mảng hoạt động của CYD Media</h3>
+          <p>Sinh viên khối ngành sức khỏe gắn kết qua nhiếp ảnh, quay dựng và truyền thông số.</p>
+        </div>
+
+        <div class="services-grid">
+          <div class="service-card">
+            <h4>Nhiếp ảnh Sự kiện & Chân dung</h4>
+            <p>Chụp lễ tốt nghiệp, hội thao, chương trình Đoàn – Hội và ảnh chân dung sinh viên.</p>
+          </div>
+
+          <div class="service-card">
+            <h4>Quay dựng Video</h4>
+            <p>Sản xuất video recap sự kiện, phóng sự sinh viên và clip truyền thông ngắn gọn.</p>
+          </div>
+
+          <div class="service-card">
+            <h4>Thiết kế & Truyền thông số</h4>
+            <p>Làm ấn phẩm sự kiện, vận hành kênh truyền thông và lưu trữ tư liệu hình ảnh.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. THAM GIA CLB -->
+    <section id="tuyen-thanh-vien" class="full-section recruit-section">
+      <div class="container">
+        <div class="recruit-box">
+          <div>
+            <h3>Gia nhập đội ngũ CYD Media</h3>
+            <p>Yêu thích chụp ảnh, quay phim, hậu kỳ hay nội dung? Đăng ký tham gia để thực chiến cùng CLB.</p>
+          </div>
+          <button type="button" class="btn btn-primary" onclick="openJoinModal()">
+            Đăng ký tham gia CLB
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. ĐƠN VỊ -->
+    <section id="don-vi" class="full-section school-section">
+      <div class="container">
+        <div class="school-card">
+          <div class="school-info">
+            <div class="label">Đơn vị</div>
+            <h4>Trường Cao đẳng Y tế Đồng Nai</h4>
+            <p>Cơ sở đào tạo nhân lực y tế tại Đồng Nai, luôn đồng hành cùng các hoạt động và câu lạc bộ sinh viên.</p>
+          </div>
+          <a id="fb-page-link" href="https://www.facebook.com/61551879332776/" target="_blank" rel="noopener" class="btn btn-outline">
+            Fanpage CYD Media
+          </a>
+        </div>
+      </div>
+
+      <div class="section-footer">
+        <div class="container footer-wrap">
+          <div>© 2026 CYD Media — Trường CĐ Y tế Đồng Nai</div>
+          <div class="footer-links">
+            <a id="footer-media-link" href="https://cydmedia-web.github.io/album/" target="_blank" rel="noopener">Kho Phương Tiện</a>
+            <a id="footer-internal-link" href="https://cydmedia-web.github.io/cydmedia/" target="_blank" rel="noopener">Nội bộ</a>
+            <a id="footer-fb-link" href="https://www.facebook.com/61551879332776/" target="_blank" rel="noopener">Facebook</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- MODAL ĐĂNG KÝ THÀNH VIÊN -->
+  <div id="joinModal" class="modal-backdrop" onclick="handleBackdropClick(event)">
+    <div class="modal-dialog" role="dialog" aria-modal="true">
+      <button type="button" class="modal-close" aria-label="Đóng" onclick="closeJoinModal()">&times;</button>
+      <h3>Đăng ký tham gia CYD Media</h3>
+
+      <div id="stepQuestion">
+        <p class="modal-question">Bạn có đang là sinh viên của Trường Cao đẳng Y tế Đồng Nai không?</p>
+        <div class="radio-group">
+          <label class="radio-option">
+            <input type="radio" name="isStudent" value="yes" onchange="enableConfirmBtn()" />
+            <span>Có, mình đang là sinh viên của trường</span>
+          </label>
+          <label class="radio-option">
+            <input type="radio" name="isStudent" value="no" onchange="enableConfirmBtn()" />
+            <span>Không, mình không phải sinh viên của trường</span>
+          </label>
+        </div>
+        <button id="confirmJoinBtn" type="button" class="btn btn-primary" style="width: 100%; opacity: 0.5; pointer-events: none;" onclick="submitStudentCheck()">
+          Xác nhận
+        </button>
+      </div>
+
+      <div id="rejectNotice" class="reject-notice">
+        <h4>Cảm ơn bạn đã quan tâm đến CYD Media!</h4>
+        <p>Hiện tại CLB chỉ nhận thành viên đang là sinh viên học tại <strong>Trường Cao đẳng Y tế Đồng Nai</strong> nên chưa thể tiếp nhận đăng ký từ bên ngoài.</p>
+        <p>Rất trân trọng tình cảm của bạn và hẹn gặp lại qua các album ảnh, sản phẩm truyền thông của CLB!</p>
+        <div style="margin-top: 12px; display: flex; gap: 10px;">
+          <button type="button" class="btn btn-outline" style="flex: 1;" onclick="closeJoinModal()">Đóng</button>
+          <a id="modal-media-btn" href="https://cydmedia-web.github.io/album/" target="_blank" rel="noopener" class="btn btn-primary" style="flex: 1;">Kho Phương Tiện</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- NÚT NỔI MESSENGER & FACEBOOK -->
+  <div class="floating-social">
+    <a id="fab-messenger" href="https://m.me/61551879332776" target="_blank" rel="noopener" class="fab-btn fab-messenger" aria-label="Nhắn tin Messenger">
+      <svg width="23" height="23" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M12 2C6.36 2 2 6.13 2 11.7c0 2.91 1.19 5.44 3.14 7.17.16.13.26.35.27.57l.05 1.78c.04.57.61.94 1.13.71l1.98-.87c.17-.08.36-.1.55-.06.91.25 1.87.38 2.88.38 5.64 0 10-4.13 10-9.7C22 6.13 17.64 2 12 2zm5.98 7.49l-2.93 4.65c-.47.74-1.47.92-2.17.4l-2.34-1.75a.6.6 0 0 0-.72 0l-3.16 2.4c-.42.32-.97-.18-.69-.63l2.93-4.65c.47-.74 1.47-.92 2.17-.4l2.34 1.75c.21.16.51.16.72 0l3.16-2.4c.42-.32.97.18.69.63z"/>
+      </svg>
+    </a>
+
+    <a id="fab-facebook" href="https://www.facebook.com/61551879332776/" target="_blank" rel="noopener" class="fab-btn fab-facebook" aria-label="Fanpage Facebook">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M22 12c0-5.52-4.48-10-10-10S2 6.48 2 12c0 4.84 3.44 8.87 8 9.8V15H8v-3h2V9.5C10 7.57 11.57 6 13.5 6H16v3h-2c-.55 0-1 .45-1 1v2h3v3h-3v6.95c5.05-.5 9-4.76 9-9.95z"/>
+      </svg>
+    </a>
+  </div>
+
+  <script>
+    const CONFIG = {
+      mediaRepoUrl: "https://cydmedia-web.github.io/album/",
+      internalAppUrl: "https://cydmedia-web.github.io/cydmedia/",
+      memberFormUrl: "https://docs.google.com/forms/d/e/1FAIpQLSfp_05RiGMlmhyY8Su425AdbA9FlmD5H65sxdSGgp3fA4X2uQ/viewform?usp=send_form",
+      facebookPageUrl: "https://www.facebook.com/61551879332776/",
+      messengerUrl: "https://m.me/61551879332776",
+      backgrounds: {
+        hero: "https://images.unsplash.com/photo-1516035069371-29a1b244cc32?auto=format&fit=crop&w=1920&q=80",
+        about: "https://images.unsplash.com/photo-1492691527719-9d1e07e534b4?auto=format&fit=crop&w=1920&q=80",
+        recruit: "https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=1920&q=80",
+        school: "https://images.unsplash.com/photo-1562774053-701939374585?auto=format&fit=crop&w=1920&q=80"
+      }
+    };
+
+    let currentPage = 0;
+    let isAnimating = false;
+    const sections = document.querySelectorAll(".full-section");
+    const navLinks = document.querySelectorAll("#topNav a");
+    const sideDots = document.querySelectorAll("#sideDots span");
+    const container = document.getElementById("snapContainer");
+
+    function updateIndicators(index) {
+      navLinks.forEach((link, i) => link.classList.toggle("active", i === index));
+      sideDots.forEach((dot, i) => dot.classList.toggle("active", i === index));
+    }
+
+    function goToPage(index) {
+      if (index < 0 || index >= sections.length) return;
+      currentPage = index;
+      updateIndicators(currentPage);
+      isAnimating = true;
+
+      container.scrollTo({
+        top: sections[currentPage].offsetTop,
+        behavior: "smooth"
+      });
+
+      setTimeout(() => {
+        isAnimating = false;
+      }, 650);
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      // Gán ảnh nền
+      const sectionBgMap = {
+        "trang-chu": CONFIG.backgrounds.hero,
+        "gioi-thieu": CONFIG.backgrounds.about,
+        "tuyen-thanh-vien": CONFIG.backgrounds.recruit,
+        "don-vi": CONFIG.backgrounds.school
+      };
+      Object.entries(sectionBgMap).forEach(([id, url]) => {
+        const el = document.getElementById(id);
+        if (el && url) el.style.backgroundImage = `url('${url}')`;
+      });
+
+      // Gán link
+      ["card-media-btn", "footer-media-link", "modal-media-btn"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.href = CONFIG.mediaRepoUrl;
+      });
+      ["card-internal-btn", "footer-internal-link"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.href = CONFIG.internalAppUrl;
+      });
+      ["fb-page-link", "footer-fb-link", "fab-facebook"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.href = CONFIG.facebookPageUrl;
+      });
+      const msgEl = document.getElementById("fab-messenger");
+      if (msgEl) msgEl.href = CONFIG.messengerUrl;
+
+      // 1. Lăn chuột nhẹ trên máy tính -> nhảy trọn 1 trang
+      window.addEventListener("wheel", (e) => {
+        if (document.getElementById("joinModal").classList.contains("active")) return;
+        if (isAnimating || Math.abs(e.deltaY) < 12) return;
+        if (e.deltaY > 0) {
+          goToPage(currentPage + 1);
+        } else {
+          goToPage(currentPage - 1);
+        }
+      }, { passive: true });
+
+      // 2. Vuốt nhẹ trên điện thoại -> nhảy trọn 1 trang
+      let touchStartY = 0;
+      window.addEventListener("touchstart", (e) => {
+        touchStartY = e.touches[0].clientY;
+      }, { passive: true });
+
+      window.addEventListener("touchend", (e) => {
+        if (document.getElementById("joinModal").classList.contains("active")) return;
+        if (isAnimating) return;
+        const deltaY = touchStartY - e.changedTouches[0].clientY;
+        if (Math.abs(deltaY) < 35) return; // Vuốt nhẹ >= 35px là chuyển trang
+        if (deltaY > 0) {
+          goToPage(currentPage + 1);
+        } else {
+          goToPage(currentPage - 1);
+        }
+      }, { passive: true });
+
+      // 3. Phím mũi tên lên/xuống trên bàn phím
+      window.addEventListener("keydown", (e) => {
+        if (document.getElementById("joinModal").classList.contains("active")) return;
+        if (e.key === "ArrowDown" || e.key === "PageDown") {
+          e.preventDefault();
+          goToPage(currentPage + 1);
+        } else if (e.key === "ArrowUp" || e.key === "PageUp") {
+          e.preventDefault();
+          goToPage(currentPage - 1);
+        }
+      });
+
+      // Cập nhật lại vị trí khi xoay màn hình / đổi cỡ cửa sổ
+      window.addEventListener("resize", () => {
+        container.scrollTop = sections[currentPage].offsetTop;
+      });
+    });
+
+    // Điều khiển Modal
+    const joinModal = document.getElementById("joinModal");
+    const stepQuestion = document.getElementById("stepQuestion");
+    const rejectNotice = document.getElementById("rejectNotice");
+    const confirmBtn = document.getElementById("confirmJoinBtn");
+
+    function openJoinModal() {
+      document.querySelectorAll('input[name="isStudent"]').forEach(r => r.checked = false);
+      confirmBtn.style.opacity = "0.5";
+      confirmBtn.style.pointerEvents = "none";
+      stepQuestion.style.display = "block";
+      rejectNotice.style.display = "none";
+      joinModal.classList.add("active");
+    }
+
+    function closeJoinModal() {
+      joinModal.classList.remove("active");
+    }
+
+    function handleBackdropClick(e) {
+      if (e.target === joinModal) closeJoinModal();
+    }
+
+    function enableConfirmBtn() {
+      confirmBtn.style.opacity = "1";
+      confirmBtn.style.pointerEvents = "auto";
+    }
+
+    function submitStudentCheck() {
+      const selected = document.querySelector('input[name="isStudent"]:checked');
+      if (!selected) return;
+
+      if (selected.value === "yes") {
+        window.open(CONFIG.memberFormUrl, "_blank", "noopener");
+        closeJoinModal();
+      } else {
+        stepQuestion.style.display = "none";
+        rejectNotice.style.display = "block";
+      }
+    }
+  </script>
+</body>
+</html>
