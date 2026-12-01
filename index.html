@@ -655,9 +655,30 @@
       font-size: 14px;
     }
 
-    .bts-block-head,
+    .bts-block-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    .bts-block-head strong {
+      color: #7dd3fc;
+      font-weight: 600;
+    }
+
     .bts-viewport {
-      display: none !important;
+      width: 100%;
+      overflow-x: auto;
+      overflow-y: hidden;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+      border-radius: var(--radius-lg);
+      cursor: grab;
+      user-select: none;
+      -webkit-overflow-scrolling: touch;
     }
 
     .bts-viewport::-webkit-scrollbar {
@@ -1139,9 +1160,9 @@
         flex-direction: column;
         align-items: stretch;
         text-align: center;
-        padding: 20px 18px;
-        gap: 16px;
-        margin-bottom: 0;
+        padding: 16px 16px;
+        gap: 12px;
+        margin-bottom: 12px;
       }
       .recruit-hero-copy {
         flex: none;
@@ -1443,7 +1464,6 @@
 
               <div class="bts-block-head">
                 <strong>Behind The Scenes — Hậu trường tác nghiệp của team</strong>
-                <span>Tự động trôi · Kéo hoặc vuốt ngang để xem</span>
               </div>
 
               <div class="bts-viewport" id="btsViewport">
@@ -1747,7 +1767,7 @@
       const track = document.getElementById("btsTrack");
       if (!viewport || !track) return;
 
-      const items = [...CONFIG.btsImages, ...CONFIG.btsImages];
+      const items = CONFIG.btsImages;
       track.innerHTML = items.map((item) => `
         <div class="bts-card">
           <img src="${item.local}" onerror="this.onerror=null;this.src='${item.fallback}';" alt="${item.caption}" loading="lazy" />
