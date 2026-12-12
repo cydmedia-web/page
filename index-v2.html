@@ -1,0 +1,2960 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#070b14" />
+  <title>CYD Media — Trường Cao đẳng Y tế Đồng Nai</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="./logo.png?v=2" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./logo.png?v=2" />
+  <link rel="apple-touch-icon" href="./logo.png?v=2" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    /* Góc xoay cho viền sáng động (trình duyệt cũ không hỗ trợ sẽ hiện viền tĩnh) */
+    @property --glow-angle {
+      syntax: '<angle>';
+      inherits: true;
+      initial-value: 0deg;
+    }
+
+    /* =====================================================================
+       CHỈNH ĐỘ TỐI CỦA ẢNH NỀN
+       Số từ 0 đến 1: càng nhỏ ảnh càng sáng, 0 là không phủ tối.
+       Máy tính và điện thoại tách thành hai khối riêng, sửa số ở khối nào
+       thì chỉ khối đó đổi.
+       ===================================================================== */
+    :root {
+      /* ---------- MÁY TÍNH ---------- */
+      --hero-top: 0.6;       /* trang 1: độ tối ở mép trên */
+      --hero-mid: 0.1;       /* trang 1: độ tối ở giữa (ảnh rõ nhất) */
+      --hero-bottom: 0.94;   /* trang 1: độ tối ở mép dưới, nơi có chữ và nút */
+      --hero-fade: 30%;      /* trang 1: từ vị trí này trở xuống ảnh tối dần */
+      --scrim: 0.56;         /* các trang còn lại: độ tối vùng giữa trang đỡ chữ (0 là tắt) */
+    }
+
+    @media (max-width: 780px) {
+      :root {
+        /* ---------- ĐIỆN THOẠI ---------- */
+        --hero-top: 0.6;
+        --hero-mid: 0.1;
+        --hero-bottom: 0.94;
+        --hero-fade: 45%;
+        --scrim: 0.56;
+      }
+    }
+
+    :root {
+      --glow-angle: 0deg;
+      --bg-main: #070b14;
+      --bg-glass: rgba(13, 20, 36, 0.74);
+      --border: rgba(255, 255, 255, 0.14);
+      --border-accent: rgba(56, 189, 248, 0.5);
+      --text-primary: #f8fafc;
+      --text-secondary: #d5deea;
+      --text-muted: #9fb0c6;
+      --accent: #38bdf8;
+      --accent-strong: #0284c7;
+      --accent-glow: rgba(56, 189, 248, 0.28);
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --header-h: 64px;
+      --safe-b: env(safe-area-inset-bottom, 0px);
+      --bottom-safe: calc(88px + var(--safe-b));
+      --app-h: 100dvh;
+      --ease: cubic-bezier(0.65, 0, 0.25, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100%;
+      overflow: hidden;
+      font-family: 'Be Vietnam Pro', sans-serif;
+      background-color: var(--bg-main);
+      color: var(--text-primary);
+      line-height: 1.5;
+      overscroll-behavior: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button {
+      font-family: inherit;
+    }
+
+    /* ============ VIỀN SÁNG ĐỘNG (dùng chung) ============ */
+    .glow {
+      position: relative;
+    }
+
+    .glow::after {
+      content: "";
+      position: absolute;
+      inset: -1px;
+      border-radius: inherit;
+      padding: 1.5px;
+      pointer-events: none;
+      background: conic-gradient(
+        from var(--glow-angle),
+        rgba(56, 189, 248, 0) 0deg,
+        rgba(56, 189, 248, 0) 190deg,
+        rgba(56, 189, 248, 0.55) 260deg,
+        rgba(186, 230, 253, 0.95) 315deg,
+        rgba(56, 189, 248, 0) 360deg
+      );
+      -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+      -webkit-mask-composite: xor;
+      mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+      mask-composite: exclude;
+      opacity: 0.9;
+    }
+
+    /* Góc xoay chỉ chạy ở trang đang xem (hoặc menu / hộp thoại đang mở), nên mọi viền trong trang
+       quay cùng một nhịp, đều nhau. Chạy theo 160 bước mỗi vòng để nhẹ máy. */
+    header,
+    .full-section.is-active,
+    .modal-backdrop.active,
+    .menu-panel.open {
+      animation: glowSpin 8s steps(160) infinite;
+    }
+
+    html.lite header,
+    html.lite .full-section.is-active,
+    html.lite .modal-backdrop.active,
+    html.lite .menu-panel.open {
+      animation: none;
+    }
+
+    /* Viền sáng nhẹ hơn */
+    .glow.glow-soft::after {
+      padding: 1px;
+      opacity: 0.55;
+    }
+
+    @keyframes glowSpin {
+      to { --glow-angle: 360deg; }
+    }
+
+    /* ============ KHUNG TRANG CUỘN CỐ ĐỊNH ============ */
+    .snap-container {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: var(--app-h);
+      overflow: hidden;
+    }
+
+    .pages {
+      height: 100%;
+      transition: transform 0.8s var(--ease);
+      will-change: transform;
+    }
+
+    .full-section {
+      position: relative;
+      height: var(--app-h);
+      width: 100%;
+      overflow: hidden;
+      background-color: #0b1220;
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+    }
+
+    .full-section::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+    }
+
+    /* Lớp ảnh nền riêng để nhích được; độ rộng thừa được tính tự động từ biên độ nhích */
+    .bg-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+    }
+
+    /* Lớp mờ tối nhẹ ở giữa trang, nơi có chữ; các góc ảnh vẫn sáng và rõ */
+    .full-section::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background: radial-gradient(ellipse 78% 68% at 50% 50%,
+        rgba(5, 8, 15, var(--scrim)) 0%,
+        rgba(5, 8, 15, calc(var(--scrim) * 0.64)) 55%,
+        rgba(5, 8, 15, 0) 100%);
+    }
+
+    /* Vùng nội dung của mỗi trang: tự cuộn nhẹ nếu màn hình quá thấp, không bao giờ bị cắt chữ */
+    .scroll-body {
+      position: relative;
+      z-index: 2;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+      overflow-y: auto;
+      padding: calc(var(--header-h) + 14px) 0 var(--bottom-safe);
+      overscroll-behavior: contain;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .scroll-body::-webkit-scrollbar {
+      display: none;
+    }
+
+    .scroll-body > .container {
+      margin: auto;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1120px;
+      padding: 0 20px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .full-section.is-active .scroll-body > .container {
+      animation: enterUp 0.8s var(--ease) both;
+    }
+
+    @keyframes enterUp {
+      from { opacity: 0; transform: translateY(18px); }
+      to { opacity: 1; transform: none; }
+    }
+
+    /* ============ THANH TRÊN CÙNG ============ */
+    header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: var(--header-h);
+      z-index: 60;
+      background: rgba(7, 11, 20, 0.72);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      height: 100%;
+      padding: 0 28px;
+      gap: 12px;
+    }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      height: 100%;
+      margin-left: auto;
+    }
+
+    /* Các mục menu đứng sát tên CYD Media */
+    .nav-links {
+      margin-left: 28px;
+    }
+
+    /* Nút Hệ thống Nội bộ ở góc phải trên cùng, hiện ở mọi trang */
+    .header-internal {
+      display: inline-block;
+      position: relative;
+      white-space: nowrap;
+      font-size: 13px;
+      font-weight: 600;
+      line-height: 1.2;
+      color: var(--text-primary);
+      background: rgba(13, 20, 36, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 10px;
+      padding: 8px 18px;
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .header-internal:hover {
+      background: rgba(255, 255, 255, 0.14);
+      border-color: var(--accent);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+
+    .brand-logo {
+      position: relative;
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      overflow: hidden;
+      background: linear-gradient(135deg, var(--accent-strong), var(--accent));
+      display: grid;
+      place-items: center;
+      box-shadow: 0 4px 14px var(--accent-glow);
+    }
+
+    .brand-logo b {
+      font-weight: 800;
+      font-size: 12px;
+      color: #fff;
+    }
+
+    .brand-logo img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .brand-logo.has-img {
+      background: transparent;
+      box-shadow: none;
+    }
+
+    .brand-logo.has-img b {
+      opacity: 0;
+    }
+
+    .brand-text strong {
+      display: block;
+      font-size: 16px;
+      font-weight: 700;
+      line-height: 1.15;
+    }
+
+    .brand-text span {
+      display: block;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: stretch;
+      height: 100%;
+    }
+
+    .nav-links a {
+      position: relative;
+      display: flex;
+      align-items: center;
+      padding: 0 16px;
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      transition: color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .nav-links a::after {
+      content: "";
+      position: absolute;
+      left: 14px;
+      right: 14px;
+      bottom: -1px;
+      height: 3px;
+      border-radius: 3px 3px 0 0;
+      background: linear-gradient(90deg, var(--accent-strong), #7dd3fc);
+      box-shadow: 0 0 12px var(--accent);
+      transform: scaleX(0);
+      transition: transform 0.3s var(--ease);
+    }
+
+    .nav-links a:hover {
+      color: #fff;
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .nav-links a.active {
+      color: #7dd3fc;
+      font-weight: 600;
+    }
+
+    .nav-links a.active::after {
+      transform: scaleX(1);
+    }
+
+    /* Nút 3 gạch + menu (chỉ hiện trên điện thoại) */
+    .hamburger {
+      display: none;
+      width: 42px;
+      height: 42px;
+      border-radius: 11px;
+      background: rgba(13, 20, 36, 0.8);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+
+    .hamburger span {
+      display: block;
+      width: 20px;
+      height: 2px;
+      border-radius: 2px;
+      background: #e0f2fe;
+      transition: transform 0.3s var(--ease), opacity 0.2s ease;
+    }
+
+    .hamburger.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+    .hamburger.open span:nth-child(2) { opacity: 0; }
+    .hamburger.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+    .menu-panel {
+      display: none;
+    }
+
+    .menu-backdrop {
+      display: none;
+    }
+
+    /* ============ CHẤM ĐIỀU HƯỚNG BÊN PHẢI (máy tính) ============ */
+    .side-dots {
+      position: fixed;
+      right: 18px;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 55;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .side-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.25);
+      border: 1px solid rgba(255, 255, 255, 0.4);
+      transition: transform 0.25s ease, background-color 0.25s ease, box-shadow 0.25s ease;
+      cursor: pointer;
+    }
+
+    .side-dot.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      transform: scale(1.4);
+      box-shadow: 0 0 10px var(--accent);
+    }
+
+    /* ============ MŨI TÊN CUỘN XUỐNG (2 dấu, mờ rồi rõ từ trên xuống) ============ */
+    .scroll-hint {
+      position: fixed;
+      left: 50%;
+      bottom: calc(8px + var(--safe-b));
+      transform: translateX(-50%);
+      z-index: 58;
+      width: 48px;
+      height: 40px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: none;
+      border: none;
+      color: #e0f2fe;
+      cursor: pointer;
+      transition: opacity 0.4s ease;
+      filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.7));
+    }
+
+    .scroll-hint.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .scroll-hint svg {
+      width: 26px;
+      height: 16px;
+      margin: -3px 0;
+      opacity: 0.15;
+      animation: chevronFade 1.8s ease-in-out infinite;
+    }
+
+    .scroll-hint svg:nth-child(2) {
+      animation-delay: 0.32s;
+    }
+
+    @keyframes chevronFade {
+      0%   { opacity: 0.12; transform: translateY(-3px); }
+      45%  { opacity: 1; transform: translateY(2px); }
+      100% { opacity: 0.12; transform: translateY(5px); }
+    }
+
+    /* ============ NÚT ============ */
+    .btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 20px;
+      border-radius: 11px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: transform 0.2s ease, filter 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent-strong), var(--accent));
+      color: #fff;
+      box-shadow: 0 6px 20px var(--accent-glow);
+      animation: btnPulse 3.4s ease-in-out infinite;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.08);
+    }
+
+    @keyframes btnPulse {
+      0%, 100% { box-shadow: 0 6px 20px rgba(56, 189, 248, 0.25); }
+      50% { box-shadow: 0 8px 30px rgba(56, 189, 248, 0.5); }
+    }
+
+    .btn-outline {
+      background: rgba(13, 20, 36, 0.55);
+      border-color: rgba(255, 255, 255, 0.2);
+      color: var(--text-primary);
+    }
+
+    .btn-outline:hover {
+      background: rgba(255, 255, 255, 0.14);
+      border-color: var(--accent);
+    }
+
+    .btn-lg {
+      width: 100%;
+      padding: 14px 22px;
+      font-size: 16px;
+      border-radius: 13px;
+    }
+
+    .btn-sm {
+      padding: 9px 22px;
+      font-size: 13.5px;
+    }
+
+    /* ============ TIÊU ĐỀ MỤC (có đường kẻ hai bên) ============ */
+    .section-head {
+      margin-bottom: 20px;
+      text-align: center;
+    }
+
+    .section-head .eyebrow {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--accent);
+      margin-bottom: 4px;
+    }
+
+    .section-head h3 {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      font-size: clamp(22px, 3.2vw, 32px);
+      font-weight: 800;
+      text-shadow: 0 2px 16px rgba(0, 0, 0, 0.5);
+    }
+
+    .section-head h3::before,
+    .section-head h3::after {
+      content: "";
+      flex: 1 1 0;
+      min-width: 0;
+      max-width: 170px;
+      height: 6px;
+    }
+
+    .section-head h3::before {
+      background:
+        radial-gradient(circle at right center, #7dd3fc 0 3px, transparent 3.5px) no-repeat right center / 8px 8px,
+        linear-gradient(90deg, transparent, rgba(125, 211, 252, 0.85)) no-repeat center / 100% 1px;
+    }
+
+    .section-head h3::after {
+      background:
+        radial-gradient(circle at left center, #7dd3fc 0 3px, transparent 3.5px) no-repeat left center / 8px 8px,
+        linear-gradient(270deg, transparent, rgba(125, 211, 252, 0.85)) no-repeat center / 100% 1px;
+    }
+
+    .section-head p {
+      color: #e6edf6;
+      max-width: 640px;
+      margin: 6px auto 0;
+      font-size: 14px;
+      text-shadow: 0 1px 8px rgba(0, 0, 0, 0.9);
+    }
+
+    .section-head p.about-intro {
+      max-width: 760px;
+    }
+
+    /* ============ TRANG 1: CỔNG TRUY CẬP ============ */
+    .hero::before {
+      background: linear-gradient(180deg,
+        rgba(7, 11, 20, var(--hero-top)) 0%,
+        rgba(7, 11, 20, var(--hero-mid)) 24%,
+        rgba(7, 11, 20, var(--hero-mid)) var(--hero-fade),
+        rgba(7, 11, 20, var(--hero-bottom)) 100%);
+    }
+
+    .hero::after {
+      display: none;
+    }
+
+    .hero .container {
+      text-align: center;
+    }
+
+    /* Huy hiệu và tiêu đề sát phía trên, ô Kho Phương Tiện sát đáy, phần giữa để ảnh nền hiện rõ */
+    .hero .scroll-body > .container {
+      flex: 1 0 auto;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      padding-top: 10px;
+    }
+
+    .hero .badge {
+      align-self: center;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 5px 14px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.7);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+
+    .hero h1 {
+      font-size: clamp(26px, 3.4vw, 46px);
+      font-weight: 800;
+      line-height: 1.15;
+      margin: 0 auto 12px;
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.6), 0 4px 28px rgba(0, 0, 0, 0.75);
+    }
+
+    .hero h1 br {
+      display: none;
+    }
+
+    .hero h1 span {
+      background: linear-gradient(135deg, #bae6fd, #38bdf8);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-shadow: none;
+    }
+
+    .gateway {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      width: 100%;
+      max-width: 860px;
+      margin: auto auto 0;
+    }
+
+    .gateway-main {
+      width: 100%;
+      background: linear-gradient(155deg, rgba(2, 132, 199, 0.32), rgba(13, 20, 36, 0.84) 62%);
+      border: 1px solid var(--border-accent);
+      border-radius: var(--radius-lg);
+      padding: 18px 26px;
+      text-align: left;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      grid-template-areas:
+        "title btn"
+        "desc btn";
+      column-gap: 28px;
+      row-gap: 4px;
+      align-items: center;
+    }
+
+    .gateway-main .btn-lg {
+      grid-area: btn;
+      width: auto;
+      padding: 19px 40px;
+      font-size: 18px;
+      white-space: nowrap;
+    }
+
+    .gateway-main h2 {
+      grid-area: title;
+      font-size: 22px;
+      font-weight: 800;
+      margin-top: 2px;
+    }
+
+    .gateway-main .btn-primary.glow::after {
+      display: none;
+    }
+
+    .gateway-main p {
+      grid-area: desc;
+      font-size: 13.5px;
+      color: var(--text-secondary);
+      margin: 0;
+      max-width: 520px;
+    }
+
+    /* Máy tính: bấm vào cả thanh Kho Phương Tiện đều mở Kho Phương Tiện */
+    @media (min-width: 781px) {
+      .gateway-main {
+        position: relative;
+        cursor: pointer;
+        transition: border-color 0.2s ease;
+      }
+
+      .gateway-main .btn-lg {
+        position: static;
+      }
+
+      .gateway-main .btn-lg::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: 1;
+      }
+
+      .gateway-main:hover {
+        border-color: rgba(125, 211, 252, 0.85);
+      }
+
+      .gateway-main:hover .btn-primary {
+        transform: translateY(-2px);
+        filter: brightness(1.08);
+      }
+    }
+
+    /* ============ TRANG 2: HOẠT ĐỘNG NỔI BẬT ============ */
+    .news-section::before {
+      background: linear-gradient(180deg, rgba(7, 11, 20, 0.74) 0%, rgba(9, 15, 28, 0.62) 50%, rgba(7, 11, 20, 0.88) 100%);
+    }
+
+    .news-panel {
+      display: grid;
+      grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+      gap: 16px;
+      align-items: stretch;
+      max-width: 1040px;
+      margin: 0 auto;
+    }
+
+    .news-feature {
+      position: relative;
+      height: clamp(240px, 46vh, 400px);
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border);
+      background: #0b1220;
+    }
+
+    .news-slides {
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      overflow: hidden;
+    }
+
+    .news-slide {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.7s ease;
+    }
+
+    .news-slide.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .news-slide img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transform: scale(1.02);
+      transition: transform 6s ease-out;
+    }
+
+    .news-slide.active img {
+      transform: scale(1.08);
+    }
+
+    .news-caption {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 3;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 44px 18px 16px;
+      border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+      background: linear-gradient(180deg, transparent, rgba(5, 8, 15, 0.9));
+      pointer-events: none;
+    }
+
+    .news-caption-title {
+      font-size: 17px;
+      font-weight: 700;
+      line-height: 1.3;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.7);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .news-caption-link {
+      display: inline-block;
+      margin-top: 4px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #7dd3fc;
+      pointer-events: auto;
+    }
+
+    .news-caption-link:hover {
+      text-decoration: underline;
+    }
+
+    .news-dots {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+      pointer-events: auto;
+      padding-bottom: 4px;
+    }
+
+    .news-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(255, 255, 255, 0.7);
+      background: transparent;
+      cursor: pointer;
+      transition: background-color 0.25s ease, transform 0.25s ease;
+    }
+
+    .news-dot.active {
+      background: #fff;
+      transform: scale(1.15);
+    }
+
+    .news-list {
+      display: flex;
+      flex-direction: column;
+      background: var(--bg-glass);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 8px;
+      min-width: 0;
+    }
+
+    .news-items {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      gap: 2px;
+    }
+
+    .news-item {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 14px;
+      border: none;
+      border-left: 3px solid transparent;
+      border-radius: 10px;
+      background: none;
+      color: var(--text-secondary);
+      font-size: 14px;
+      text-align: left;
+      cursor: pointer;
+      transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .news-item:hover {
+      background: rgba(255, 255, 255, 0.06);
+      color: #fff;
+    }
+
+    .news-item.active {
+      background: rgba(56, 189, 248, 0.14);
+      border-left-color: var(--accent);
+      color: #e0f2fe;
+      font-weight: 600;
+    }
+
+    .news-item-title {
+      min-width: 0;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      line-height: 1.35;
+    }
+
+    .news-item-date {
+      flex-shrink: 0;
+      font-size: 12px;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .news-more {
+      display: block;
+      text-align: center;
+      padding: 10px;
+      margin-top: 4px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--accent);
+      border-top: 1px solid var(--border);
+    }
+
+    .news-more:hover {
+      color: #bae6fd;
+    }
+
+    /* ============ KHUNG LƯỚT NGANG TRONG TRANG ============ */
+    .h-carousel-wrapper {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      z-index: 2;
+    }
+
+    .h-track {
+      display: flex;
+      width: 100%;
+      height: 100%;
+      transition: transform 0.55s var(--ease);
+      will-change: transform;
+    }
+
+    .h-slide {
+      flex: 0 0 100%;
+      width: 100%;
+      height: 100%;
+    }
+
+    .h-nav-arrow {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 15;
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: rgba(13, 23, 44, 0.88);
+      border: 1.5px solid rgba(125, 211, 252, 0.72);
+      color: #e0f2fe;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      box-shadow: 0 10px 28px rgba(2, 132, 199, 0.32), 0 4px 14px rgba(0, 0, 0, 0.55);
+      transition: transform 0.2s ease, background-color 0.2s ease, opacity 0.2s ease, border-color 0.2s ease;
+    }
+
+    .h-nav-arrow svg {
+      width: 22px;
+      height: 22px;
+    }
+
+    .h-nav-arrow:hover {
+      background: rgba(2, 132, 199, 0.48);
+      border-color: #7dd3fc;
+      transform: translateY(-50%) scale(1.08);
+    }
+
+    .h-nav-arrow.prev {
+      left: max(18px, calc(50% - 595px));
+    }
+
+    .h-nav-arrow.next {
+      right: max(34px, calc(50% - 595px));
+      animation: pulseRight 2.2s infinite;
+    }
+
+    .h-nav-arrow.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    @keyframes pulseRight {
+      0%, 100% { transform: translateY(-50%) translateX(0); }
+      50% { transform: translateY(-50%) translateX(4px); }
+    }
+
+    .h-dots {
+      position: absolute;
+      bottom: calc(50px + var(--safe-b));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 15;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(7, 11, 20, 0.65);
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+    }
+
+    .h-dot {
+      width: 22px;
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.25);
+      cursor: pointer;
+      transition: width 0.25s ease, background-color 0.25s ease;
+    }
+
+    .h-dot.active {
+      width: 34px;
+      background: var(--accent);
+    }
+
+    /* ============ TRANG 3: VỀ CLB ============ */
+    .about-section::before {
+      background: linear-gradient(180deg, rgba(7, 11, 20, 0.76) 0%, rgba(11, 18, 34, 0.62) 50%, rgba(7, 11, 20, 0.88) 100%);
+    }
+
+    .services-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+
+    .service-card {
+      background: var(--bg-glass);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      transition: transform 0.2s ease;
+    }
+
+    .service-card:hover {
+      transform: translateY(-3px);
+    }
+
+    .service-card h4 {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .service-card p {
+      font-size: 13.2px;
+      color: var(--text-secondary);
+    }
+
+    .journey-timeline {
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+      padding-top: 22px;
+    }
+
+    .journey-timeline::before {
+      content: "";
+      position: absolute;
+      top: 5px;
+      left: 16.66%;
+      right: 16.66%;
+      height: 2px;
+      background: linear-gradient(90deg, rgba(56, 189, 248, 0.25), rgba(56, 189, 248, 0.85), rgba(125, 211, 252, 0.95));
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.45);
+    }
+
+    .journey-node {
+      position: relative;
+      background: linear-gradient(165deg, rgba(15, 25, 46, 0.86), rgba(9, 15, 28, 0.8));
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      clip-path: inset(0 round var(--radius-lg));
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .journey-node::before {
+      content: "";
+      position: absolute;
+      top: -22px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.2), 0 0 14px var(--accent);
+    }
+
+    .journey-node.highlight {
+      background: linear-gradient(155deg, rgba(2, 132, 199, 0.28), rgba(13, 22, 42, 0.9) 70%);
+      box-shadow: 0 12px 32px rgba(2, 132, 199, 0.22);
+    }
+
+    .journey-node:hover {
+      transform: translateY(-3px);
+    }
+
+    /* Ô "Hiện tại": mở rộng vùng cắt để viền sáng hiện đủ, kéo chữ năm vào trong */
+    .journey-node.highlight {
+      clip-path: inset(-3px round 21px);
+    }
+
+    .journey-node.highlight .journey-year-bg {
+      bottom: 2px;
+    }
+
+    .journey-year-bg {
+      position: absolute;
+      right: 10px;
+      bottom: -8px;
+      font-size: 54px;
+      font-weight: 800;
+      line-height: 1;
+      color: rgba(125, 211, 252, 0.17);
+      pointer-events: none;
+      user-select: none;
+    }
+
+    .milestone-badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.16);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: #7dd3fc;
+      margin-bottom: 8px;
+    }
+
+    .journey-node h4 {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 6px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .journey-node p {
+      font-size: 13px;
+      color: var(--text-secondary);
+      position: relative;
+      z-index: 1;
+    }
+
+    .journey-stats {
+      margin-top: 16px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      background: rgba(10, 17, 32, 0.74);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      border-radius: var(--radius-md);
+      padding: 12px 16px;
+      text-align: center;
+    }
+
+    .journey-stats strong {
+      display: block;
+      font-size: 16px;
+      font-weight: 800;
+      color: #7dd3fc;
+    }
+
+    .journey-stats span {
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    /* ============ TRANG 4: THAM GIA ============ */
+    .recruit-section::before {
+      background: linear-gradient(120deg, rgba(7, 11, 20, 0.78) 0%, rgba(10, 22, 42, 0.66) 55%, rgba(2, 132, 199, 0.3) 100%);
+    }
+
+    .recruit-hero-box {
+      background: rgba(13, 20, 36, 0.78);
+      border: 1px solid var(--border-accent);
+      border-radius: var(--radius-lg);
+      padding: 16px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      flex-wrap: wrap;
+      width: min(100%, var(--span, 100%));
+      margin: 0 auto;
+    }
+
+    .recruit-hero-copy {
+      flex: 1 1 300px;
+      min-width: 0;
+    }
+
+    .recruit-hero-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .recruit-hero-box .badge {
+      font-size: 11px;
+      padding: 3px 11px;
+    }
+
+    .recruit-hero-box h3 {
+      font-size: clamp(17px, 1.8vw, 21px);
+      font-weight: 800;
+      line-height: 1.3;
+      margin-bottom: 4px;
+    }
+
+    .recruit-hero-box p {
+      color: var(--text-secondary);
+      max-width: 640px;
+      font-size: 12.8px;
+      line-height: 1.5;
+    }
+
+    /* ============ DẢI ẢNH BEHIND THE SCENES: ảnh giữa to, hai bên lộ 1/4, tự chạy ============ */
+    .recruit-s1 {
+      /* Ảnh và khung chữ dùng chung chiều rộng: mép ngoài ảnh hai bên thẳng hàng với mép khung chữ */
+      --ch: clamp(130px, 32vh, 340px);
+      --cw: calc(var(--ch) * 2);
+      --span: max(580px, calc(var(--cw) * 1.39));
+      display: flex;
+      flex-direction: column;
+    }
+
+    .bts-block {
+      order: -1;
+      width: min(100%, var(--span, 100%));
+      margin: 0 auto 14px;
+    }
+
+    .bts-block-head {
+      text-align: center;
+      margin-bottom: 12px;
+      font-size: 13px;
+    }
+
+    .bts-block-head strong {
+      color: #7dd3fc;
+      font-weight: 600;
+      text-shadow: 0 1px 8px rgba(0, 0, 0, 0.9);
+    }
+
+    .bts-stage {
+      --s: 0.78;
+      --off: calc(var(--cw) * 0.5 - var(--cw) * var(--s) * 0.25);
+      position: relative;
+      width: 100%;
+      height: var(--ch);
+      overflow: hidden;
+      touch-action: pan-y;
+      cursor: grab;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .bts-card {
+      position: absolute;
+      top: 0;
+      left: 50%;
+      width: var(--cw);
+      height: var(--ch);
+      margin-left: calc(var(--cw) / -2);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #0f172a;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+      transition: transform 0.6s var(--ease), opacity 0.6s ease, filter 0.6s ease;
+      will-change: transform;
+    }
+
+    .bts-card img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      pointer-events: none;
+      display: block;
+    }
+
+    .bts-card[data-pos="0"] {
+      transform: translateX(0) scale(1);
+      z-index: 3;
+      border-color: var(--border-accent);
+    }
+
+    .bts-card[data-pos="1"] {
+      transform: translateX(var(--off)) scale(var(--s));
+      z-index: 2;
+      opacity: 0.92;
+      filter: brightness(0.86);
+      cursor: pointer;
+    }
+
+    .bts-card[data-pos="-1"] {
+      transform: translateX(calc(var(--off) * -1)) scale(var(--s));
+      z-index: 2;
+      opacity: 0.92;
+      filter: brightness(0.86);
+      cursor: pointer;
+    }
+
+    .bts-card[data-pos="2"] {
+      transform: translateX(var(--off)) scale(0.6);
+      z-index: 1;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .bts-card[data-pos="-2"] {
+      transform: translateX(calc(var(--off) * -1)) scale(0.6);
+      z-index: 1;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .bts-caption {
+      position: absolute;
+      inset: auto 0 0 0;
+      padding: 28px 14px 10px;
+      background: linear-gradient(180deg, transparent, rgba(5, 8, 15, 0.9));
+      font-size: 13px;
+      font-weight: 500;
+      color: #f1f5f9;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.4s ease;
+    }
+
+    .bts-card[data-pos="0"] .bts-caption {
+      opacity: 1;
+    }
+
+    .roles-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .role-card {
+      background: var(--bg-glass);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+      transition: transform 0.2s ease;
+    }
+
+    .role-card:hover {
+      transform: translateY(-2px);
+    }
+
+    .role-card .role-num {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 4px;
+    }
+
+    .role-card h4 {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 5px;
+    }
+
+    .role-card p {
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    .roles-cta-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      background: rgba(15, 23, 42, 0.76);
+      border: 1px solid var(--border-accent);
+      border-radius: var(--radius-md);
+      padding: 14px 18px;
+    }
+
+    .roles-cta-bar span {
+      font-size: 13.5px;
+      color: var(--text-secondary);
+    }
+
+    /* ============ TRANG 5: ĐƠN VỊ + CHÂN TRANG ============ */
+    .school-section .scroll-body {
+      padding-bottom: calc(100px + var(--safe-b));
+    }
+
+    .school-section::before {
+      background: linear-gradient(180deg, rgba(7, 11, 20, 0.7) 0%, rgba(7, 11, 20, 0.92) 100%);
+    }
+
+    .school-card {
+      background: rgba(15, 23, 42, 0.76);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .school-info {
+      max-width: 660px;
+    }
+
+    .school-info .label {
+      text-align: center;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      margin-bottom: 4px;
+    }
+
+    .school-info h4 {
+      font-size: clamp(19px, 2.5vw, 24px);
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .school-info p {
+      font-size: 14px;
+      color: var(--text-secondary);
+    }
+
+    .section-footer {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 3;
+      border-top: 1px solid var(--border);
+      background: rgba(5, 8, 15, 0.88);
+      padding: 12px 0 calc(12px + var(--safe-b));
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .footer-wrap {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .footer-links {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 6px 16px;
+    }
+
+    .footer-links a:hover {
+      color: #7dd3fc;
+    }
+
+    /* ============ HỘP XÁC NHẬN SINH VIÊN ============ */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(3, 7, 18, 0.82);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.active {
+      display: flex;
+    }
+
+    .modal-dialog {
+      background: #111827;
+      border: 1px solid var(--border-accent);
+      border-radius: var(--radius-lg);
+      width: 100%;
+      max-width: 460px;
+      padding: 24px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 14px;
+      right: 16px;
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      font-size: 22px;
+      cursor: pointer;
+      z-index: 2;
+    }
+
+    .modal-question {
+      font-size: 14.5px;
+      color: var(--text-primary);
+      margin: 14px 0 12px;
+      font-weight: 500;
+    }
+
+    .radio-group {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .radio-option {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.03);
+      cursor: pointer;
+      font-size: 14px;
+    }
+
+    .radio-option input[type="radio"] {
+      accent-color: var(--accent);
+      width: 17px;
+      height: 17px;
+    }
+
+    .reject-notice {
+      display: none;
+      background: rgba(248, 250, 252, 0.04);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      margin-top: 10px;
+    }
+
+    .reject-notice h4 {
+      font-size: 15.5px;
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+
+    .reject-notice p {
+      font-size: 13.5px;
+      color: var(--text-secondary);
+      margin-bottom: 8px;
+    }
+
+    /* ============ NÚT MẠNG XÃ HỘI NỔI ============ */
+    .floating-social {
+      position: fixed;
+      bottom: 74px;
+      right: 16px;
+      z-index: 90;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: opacity 0.3s ease;
+    }
+
+    .fab-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      color: #fff;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.5);
+      transition: transform 0.2s ease;
+    }
+
+    .fab-btn:hover {
+      transform: translateY(-2px) scale(1.05);
+    }
+
+    .fab-tiktok {
+      background: #0f172a;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+    }
+
+    .fab-messenger {
+      background: linear-gradient(135deg, #00b2ff 0%, #006aff 55%, #a033ff 100%);
+    }
+
+    .fab-facebook {
+      background: #1877f2;
+    }
+
+    /* ============ LỚP MỜ KÍNH ============ */
+    header { backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
+    .btn-outline { backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+    .gateway-main { backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+    .news-list { backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+    .service-card { backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+    .h-nav-arrow { backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+    .h-dots { backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+    .journey-node { backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+    .recruit-hero-box { backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+    .role-card { backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+    .school-card { backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+
+    /* ============ MÁY TÍNH MÀN HÌNH THẤP ============ */
+    @media (min-width: 781px) and (max-height: 760px) {
+      .hero h1 { font-size: clamp(26px, 3.8vw, 40px); margin-bottom: 8px; }
+      .gateway-main { padding: 16px 22px; }
+      .gateway-main h2 { font-size: 21px; }
+      .section-head { margin-bottom: 12px; }
+      .service-card, .role-card { padding: 14px 16px; }
+      .recruit-hero-box { padding: 12px 20px; }
+      .journey-node { padding: 14px 16px; }
+      .school-card { padding: 22px; }
+      .recruit-s1 { --ch: clamp(120px, 30vh, 340px); }
+      .bts-block { margin-bottom: 10px; }
+    }
+
+    /* ============ ĐIỆN THOẠI ============ */
+    @media (max-width: 780px) {
+      :root {
+        --header-h: 56px;
+        --bottom-safe: calc(84px + var(--safe-b));
+      }
+
+      .nav-wrap { padding: 0 14px; }
+      .brand-logo { width: 32px; height: 32px; }
+      .brand-text strong { font-size: 15px; }
+      .brand-text span { display: none; }
+
+      .nav-links { display: none; }
+      .side-dots { display: none; }
+
+      /* Nút Hệ thống Nội bộ nằm trên thanh header, giữa tên CLB và nút 3 gạch, hiện ở mọi trang */
+      .header-internal {
+        font-size: 12px;
+        margin-right: 10px;
+        padding: 7px 12px;
+      }
+
+      .hamburger { display: flex; }
+
+      .menu-panel {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        position: absolute;
+        top: calc(100% + 8px);
+        left: 12px;
+        right: 12px;
+        padding: 8px;
+        background: rgba(10, 16, 30, 0.95);
+        backdrop-filter: blur(18px);
+        -webkit-backdrop-filter: blur(18px);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        box-shadow: 0 18px 44px rgba(0, 0, 0, 0.6);
+        opacity: 0;
+        visibility: hidden;
+        transform: translateY(-8px) scale(0.98);
+        transform-origin: top right;
+        transition: opacity 0.25s ease, transform 0.3s var(--ease), visibility 0.25s;
+      }
+
+      .menu-panel.open {
+        opacity: 1;
+        visibility: visible;
+        transform: none;
+      }
+
+      .menu-panel a {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 13px 14px;
+        border-radius: 10px;
+        font-size: 15px;
+        color: var(--text-secondary);
+      }
+
+      .menu-panel a::after {
+        content: "";
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: var(--accent);
+        box-shadow: 0 0 10px var(--accent);
+        opacity: 0;
+        transition: opacity 0.2s ease;
+      }
+
+      .menu-panel a.active {
+        background: rgba(56, 189, 248, 0.16);
+        color: #7dd3fc;
+        font-weight: 600;
+      }
+
+      .menu-panel a.active::after {
+        opacity: 1;
+      }
+
+      .menu-backdrop.open {
+        display: block;
+        position: fixed;
+        inset: 0;
+        z-index: 58;
+        background: rgba(3, 7, 18, 0.45);
+      }
+
+      .scroll-body > .container { padding: 0 16px; }
+
+      /* Trang 1: một việc chính, ảnh thoáng ở giữa, nút to ở vùng ngón cái */
+      .hero .scroll-body > .container {
+        flex: 1 0 auto;
+        margin: 0 auto;
+        display: flex;
+        flex-direction: column;
+        padding-top: 4vh;
+      }
+      .hero h1 {
+        order: 1;
+        font-size: 15px;
+        font-weight: 600;
+        letter-spacing: 0.04em;
+        line-height: 1.3;
+        margin: 0;
+        text-shadow: 0 2px 12px rgba(0, 0, 0, 0.9);
+      }
+      .hero h1 br { display: none; }
+      .hero h1 span {
+        display: block;
+        margin-top: 2px;
+        font-size: clamp(40px, 12.5vw, 54px);
+        font-weight: 800;
+        line-height: 1.05;
+        background: none;
+        -webkit-text-fill-color: #fff;
+        color: #fff;
+        text-shadow: 0 3px 24px rgba(0, 0, 0, 0.8), 0 0 32px rgba(56, 189, 248, 0.45);
+      }
+      .badge { order: 2; align-self: center; margin: 12px 0 0; font-size: 11px; padding: 4px 11px; }
+      .gateway { order: 3; margin-top: auto; gap: 12px; width: 100%; }
+      .gateway-main {
+        background: none;
+        border: none;
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        gap: 8px;
+      }
+      .gateway-main.glow::after { display: none; }
+      .gateway-main h2, .gateway-main p { display: none; }
+      .gateway-main .btn-lg { order: 1; width: min(82%, 320px); padding: 16px 20px; font-size: 17px; border-radius: 14px; }
+      .gateway-main .btn-primary.glow::after { display: block; }
+      .btn-sm { padding: 8px 20px; font-size: 13px; }
+
+      .section-head { margin-bottom: 10px; }
+      .section-head .eyebrow { font-size: 11px; }
+      .section-head h3 { font-size: 19px; gap: 10px; }
+      .section-head p { font-size: 12px; margin-top: 3px; }
+
+      .news-section .section-head p { display: none; }
+      .news-panel { grid-template-columns: 1fr; gap: 10px; }
+      .news-feature { height: clamp(150px, 26vh, 230px); }
+      .news-caption { padding: 34px 12px 10px; }
+      .news-caption-title { font-size: 14px; }
+      .news-caption-link { font-size: 11.5px; }
+      .news-dot { width: 9px; height: 9px; }
+      .news-list { padding: 6px; }
+      .news-item { flex: none; padding: 8px 10px; font-size: 12.5px; }
+      .news-item-title { -webkit-line-clamp: 1; }
+      .news-item-date { font-size: 11px; }
+      .news-more { padding: 7px; font-size: 12px; margin-top: 2px; }
+
+      .services-grid { grid-template-columns: 1fr; gap: 9px; }
+      .service-card { padding: 11px 14px; }
+      .service-card h4 { font-size: 14px; margin-bottom: 2px; }
+      .service-card p { font-size: 11.8px; line-height: 1.4; }
+
+      .journey-timeline { grid-template-columns: 1fr; gap: 9px; padding-top: 0; padding-left: 16px; }
+      .journey-timeline::before { top: 8px; bottom: 8px; left: 4px; right: auto; width: 2px; height: auto; }
+      .journey-node { padding: 10px 13px; }
+      .journey-node::before { top: 16px; left: -15px; transform: none; width: 8px; height: 8px; }
+      .journey-year-bg { font-size: 36px; bottom: -4px; }
+      .journey-node h4 { font-size: 13.5px; margin-bottom: 2px; }
+      .journey-node p { font-size: 11.5px; line-height: 1.35; }
+      .journey-stats { margin-top: 10px; padding: 8px 10px; gap: 6px; }
+      .journey-stats strong { font-size: 13.5px; }
+      .journey-stats span { font-size: 10.5px; }
+      .milestone-badge { margin-bottom: 3px; padding: 2px 8px; font-size: 10.5px; }
+
+      .recruit-hero-box { flex-direction: column; align-items: stretch; text-align: center; padding: 16px; gap: 12px; margin-bottom: 12px; }
+      .recruit-hero-copy { flex: none; width: 100%; }
+      .recruit-hero-actions { width: 100%; justify-content: center; }
+      .recruit-hero-actions .btn { width: 100%; }
+      .recruit-hero-box h3 { font-size: 18.5px; margin-bottom: 6px; }
+      .recruit-hero-box p { font-size: 12.8px; max-width: 100%; }
+      .bts-block { margin: 0 0 12px; }
+      .bts-block-head { margin-bottom: 8px; font-size: 12px; }
+      .bts-stage {
+        --ch: clamp(105px, 22vh, 175px);
+        --cw: min(calc(var(--ch) * 1.6), 66vw);
+      }
+      .bts-caption { font-size: 11.5px; padding: 22px 10px 8px; }
+
+      .roles-grid { grid-template-columns: 1fr; gap: 8px; margin-bottom: 10px; }
+      .role-card { padding: 9px 13px; }
+      .role-card .role-num { font-size: 10px; margin-bottom: 1px; }
+      .role-card h4 { font-size: 13.5px; margin-bottom: 1px; }
+      .role-card p { font-size: 11.3px; line-height: 1.35; }
+      .roles-cta-bar { padding: 10px 12px; gap: 8px; }
+      .roles-cta-bar span { font-size: 12px; }
+      .roles-cta-bar .btn { width: 100%; padding: 9px 14px; font-size: 13px; }
+
+      /* Mũi tên lướt ngang: hai bên hông, giữa chiều cao màn hình */
+      .h-nav-arrow {
+        top: 50%;
+        bottom: auto;
+        width: 32px;
+        height: 32px;
+        transform: translateY(-50%);
+        background: rgba(13, 23, 44, 0.66);
+        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5);
+      }
+      .h-nav-arrow svg { width: 16px; height: 16px; }
+      .h-nav-arrow:hover { transform: translateY(-50%); }
+      .h-nav-arrow.prev { left: 2px; }
+      .h-nav-arrow.next { right: 2px; }
+      .h-slide .container { padding: 0 20px; }
+      .h-dots { bottom: calc(50px + var(--safe-b)); padding: 4px 10px; }
+
+      .school-card { padding: 18px 16px; }
+      .school-section .scroll-body { padding-bottom: calc(112px + var(--safe-b)); }
+      .footer-wrap { flex-direction: column; justify-content: center; align-items: center; text-align: center; gap: 4px; }
+      .footer-links { gap: 4px 14px; font-size: 11.5px; }
+
+      /* Nút mạng xã hội: giữ cột dọc, ẩn ở trang cuối (đã có trong chân trang) */
+      .floating-social {
+        bottom: calc(76px + var(--safe-b));
+        right: 8px;
+        gap: 8px;
+      }
+      .fab-btn { width: 38px; height: 38px; }
+      .fab-btn svg { width: 18px; height: 18px; }
+      body.is-last-page .floating-social { opacity: 0; pointer-events: none; }
+    }
+
+    @media (max-width: 360px) {
+      .hi-long { display: none; }
+      .brand-text strong { font-size: 14px; }
+    }
+
+    @media (max-width: 780px) and (max-height: 680px) {
+      .gateway-main p { display: none; }
+      .news-feature { height: clamp(120px, 22vh, 170px); }
+    }
+
+    /* ============ GIẢM CHUYỂN ĐỘNG (theo cài đặt thiết bị) ============ */
+    @media (prefers-reduced-motion: reduce) {
+      .full-section.is-active, .modal-backdrop.active, .menu-panel.open { animation: none; }
+      .glow::after { opacity: 0.6; }
+      .btn-primary, .h-nav-arrow.next, .scroll-hint svg { animation: none; }
+      .scroll-hint svg { opacity: 0.8; }
+      .full-section.is-active .scroll-body > .container { animation: none; }
+      .pages { transition-duration: 0.01s; }
+      .h-track { transition-duration: 0.01s; }
+      .news-slide img { transition: none; transform: none; }
+      .bts-card { transition-duration: 0.01s; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="nav-wrap">
+      <a class="brand" href="#trang-chu" data-index="0" aria-label="CYD Media">
+        <span class="brand-logo" id="brandLogo">
+          <b>CYD</b>
+          <img src="./logo.png" alt="" onload="this.parentNode.classList.add('has-img')" onerror="this.remove()" />
+        </span>
+        <div class="brand-text">
+          <strong>CYD Media</strong>
+          <span>Trường CĐ Y tế Đồng Nai</span>
+        </div>
+      </a>
+
+      <nav class="nav-links" id="topNav">
+          <a href="#trang-chu" data-index="0" class="active">Cổng truy cập</a>
+          <a href="#hoat-dong" data-index="1">Hoạt động</a>
+          <a href="#gioi-thieu" data-index="2">Về CLB</a>
+          <a href="#tuyen-thanh-vien" data-index="3">Tham gia</a>
+          <a href="#don-vi" data-index="4">Đơn vị</a>
+      </nav>
+
+      <div class="nav-right">
+        <a id="header-internal-btn" class="header-internal glow glow-soft" href="https://cydmedia-web.github.io/cydmedia/" target="_blank" rel="noopener"><span class="hi-long">Hệ thống </span>Nội bộ</a>
+
+        <button type="button" class="hamburger glow glow-soft" id="menuBtn" aria-label="Mở menu" aria-expanded="false" aria-controls="menuPanel">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+
+    <nav class="menu-panel glow" id="menuPanel" aria-label="Menu chính">
+      <a href="#trang-chu" data-index="0" class="active">Cổng truy cập</a>
+      <a href="#hoat-dong" data-index="1">Hoạt động</a>
+      <a href="#gioi-thieu" data-index="2">Về CLB</a>
+      <a href="#tuyen-thanh-vien" data-index="3">Tham gia</a>
+      <a href="#don-vi" data-index="4">Đơn vị</a>
+    </nav>
+  </header>
+  <div class="menu-backdrop" id="menuBackdrop"></div>
+
+  <div class="side-dots" id="sideDots">
+    <span data-index="0" class="side-dot active"></span>
+    <span data-index="1" class="side-dot"></span>
+    <span data-index="2" class="side-dot"></span>
+    <span data-index="3" class="side-dot"></span>
+    <span data-index="4" class="side-dot"></span>
+  </div>
+
+  <button type="button" class="scroll-hint" id="scrollHint" aria-label="Cuộn xuống trang tiếp theo">
+    <svg viewBox="0 0 26 16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 3 13 13 23 3"/></svg>
+    <svg viewBox="0 0 26 16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 3 13 13 23 3"/></svg>
+  </button>
+
+  <main class="snap-container" id="snapContainer">
+    <div class="pages" id="pages">
+
+      <!-- TRANG 1: CỔNG TRUY CẬP -->
+      <section id="trang-chu" class="full-section hero is-active">
+        <div class="bg-layer"></div>
+        <div class="scroll-body">
+          <div class="container">
+            <div class="badge">CLB Truyền thông &amp; Nhiếp ảnh Sinh viên</div>
+            <h1>Lưu giữ khoảnh khắc cùng <br><span style="white-space: nowrap;">CYD Media</span></h1>
+            <div class="gateway">
+              <div class="gateway-main glow">
+                <h2>Kho Phương Tiện</h2>
+                <p>Album ảnh và video sự kiện: xem trước chất lượng cao, tải tệp gốc dễ dàng.</p>
+                <a id="card-media-btn" href="https://cydmedia-web.github.io/album/" target="_blank" rel="noopener" class="btn btn-primary btn-lg glow">
+                  Vào Kho Phương Tiện →
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TRANG 2: HOẠT ĐỘNG NỔI BẬT (đọc từ news.json) -->
+      <section id="hoat-dong" class="full-section news-section">
+        <div class="bg-layer"></div>
+        <div class="scroll-body">
+          <div class="container">
+            <div class="section-head">
+              <div class="eyebrow">Tin tức &amp; sự kiện</div>
+              <h3>Hoạt động nổi bật</h3>
+              <p>Những khoảnh khắc mới nhất mà CYD Media đã ghi lại cùng nhà trường.</p>
+            </div>
+
+            <div class="news-panel">
+              <div class="news-feature glow" id="newsFeature">
+                <div class="news-slides" id="newsSlides"></div>
+                <div class="news-caption">
+                  <div>
+                    <div class="news-caption-title" id="newsCapTitle"></div>
+                    <a class="news-caption-link" id="newsCapLink" href="#" target="_blank" rel="noopener">Xem bài viết →</a>
+                  </div>
+                  <div class="news-dots" id="newsDots"></div>
+                </div>
+              </div>
+
+              <div class="news-list">
+                <div class="news-items" id="newsItems"></div>
+                <a class="news-more" id="newsMore" href="https://www.facebook.com/61551879332776/" target="_blank" rel="noopener">+ Xem thêm trên Facebook</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TRANG 3: VỀ CLB (LƯỚT NGANG 2 SLIDE) -->
+      <section id="gioi-thieu" class="full-section about-section">
+        <div class="bg-layer"></div>
+        <div class="h-carousel-wrapper" data-carousel="about">
+          <button type="button" class="h-nav-arrow prev hidden" aria-label="Slide trước" onclick="stepHSlide('about', -1)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+          </button>
+          <button type="button" class="h-nav-arrow next" aria-label="Xem cột mốc phát triển" onclick="stepHSlide('about', 1)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+          </button>
+
+          <div class="h-track" id="track-about">
+            <div class="h-slide scroll-body">
+              <div class="container">
+                <div class="section-head">
+                  <div class="eyebrow">Về CLB · 01 / 02</div>
+                  <h3>Mảng hoạt động của CYD Media</h3>
+                  <p class="about-intro">CYD Media là câu lạc bộ truyền thông và nhiếp ảnh của sinh viên Trường Cao đẳng Y tế Đồng Nai. Chúng mình mang góc nhìn trẻ trung đến từng sự kiện học đường, biến khoảnh khắc thoáng qua thành khung hình và thước phim giàu cảm xúc, chỉn chu trong từng sản phẩm.</p>
+                </div>
+
+                <div class="services-grid">
+                  <div class="service-card glow">
+                    <h4>Nhiếp ảnh Sự kiện &amp; Chân dung</h4>
+                    <p>Đồng hành tác nghiệp tại lễ tốt nghiệp, hội thao, chương trình Đoàn – Hội và thực hiện các bộ ảnh chân dung, kỷ yếu sinh viên rạng rỡ.</p>
+                  </div>
+
+                  <div class="service-card glow">
+                    <h4>Quay dựng &amp; Sản xuất Video</h4>
+                    <p>Ghi lại không khí sôi động qua những thước phim recap hiện đại, phóng sự hoạt động sinh viên và clip truyền thông ngắn gọn, cuốn hút.</p>
+                  </div>
+
+                  <div class="service-card glow">
+                    <h4>Thiết kế &amp; Truyền thông số</h4>
+                    <p>Sáng tạo poster, ấn phẩm sự kiện, vận hành kênh truyền thông số và hệ thống hóa kho tư liệu hình ảnh cho phong trào sinh viên.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="h-slide scroll-body">
+              <div class="container">
+                <div class="section-head">
+                  <div class="eyebrow">Hành trình · 02 / 02</div>
+                  <h3>Cột mốc phát triển của CLB</h3>
+                  <p>Từ những khung hình đầu tiên với đội ngũ khiêm tốn đến tập thể truyền thông đa mảng năng động của sinh viên trường Y.</p>
+                </div>
+
+                <div class="journey-timeline">
+                  <div class="journey-node">
+                    <span class="journey-year-bg">2022</span>
+                    <span class="milestone-badge">Cuối năm 2022</span>
+                    <h4>Khởi đầu từ CLB Nhiếp Ảnh</h4>
+                    <p>Thành lập với đội ngũ khiêm tốn gồm 1 giảng viên và 2 sinh viên đang theo học tại trường, miệt mài ghi lại khoảnh khắc tại các sự kiện lớn nhỏ trong trường.</p>
+                  </div>
+
+                  <div class="journey-node">
+                    <span class="journey-year-bg">2024</span>
+                    <span class="milestone-badge">Tháng 10 / 2024</span>
+                    <h4>Chuyển mình mang tên CYD Media</h4>
+                    <p>Mở rộng sang video recap, thiết kế poster sự kiện và truyền thông phục vụ tuyển sinh — chính thức đổi tên thành CYD Media để định hình bản sắc truyền thông đa phương tiện.</p>
+                  </div>
+
+                  <div class="journey-node highlight glow">
+                    <span class="journey-year-bg">NOW</span>
+                    <span class="milestone-badge">Hiện tại &amp; Hướng tới</span>
+                    <h4>Lan tỏa dấu ấn &amp; Sân chơi sáng tạo</h4>
+                    <p>Đồng hành cùng nhiều hội nghị, hoạt động tuyển sinh của trường; đồng thời phát triển các sản phẩm cá nhân của CLB để mỗi thành viên thỏa sức bứt phá chất riêng.</p>
+                  </div>
+                </div>
+
+                <div class="journey-stats">
+                  <div>
+                    <strong>Cuối 2022</strong>
+                    <span>Khởi nguồn đam mê</span>
+                  </div>
+                  <div>
+                    <strong>10 / 2024</strong>
+                    <span>Kỷ nguyên CYD Media</span>
+                  </div>
+                  <div>
+                    <strong>Đa mảng</strong>
+                    <span>Sự kiện · Recap · Thiết kế · Sân chơi riêng</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="h-dots" id="dots-about">
+            <span class="h-dot active" onclick="goToHSlide('about', 0)"></span>
+            <span class="h-dot" onclick="goToHSlide('about', 1)"></span>
+          </div>
+        </div>
+      </section>
+
+      <!-- TRANG 4: THAM GIA CLB (SLIDE 1: CÂU HỎI + ẢNH BTS | SLIDE 2: 4 VỊ TRÍ + ĐĂNG KÝ) -->
+      <section id="tuyen-thanh-vien" class="full-section recruit-section">
+        <div class="bg-layer"></div>
+        <div class="h-carousel-wrapper" data-carousel="recruit">
+          <button type="button" class="h-nav-arrow prev hidden" aria-label="Quay lại câu hỏi tuyển thành viên" onclick="stepHSlide('recruit', -1)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+          </button>
+          <button type="button" class="h-nav-arrow next" aria-label="Xem các vị trí trong CLB" onclick="stepHSlide('recruit', 1)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+          </button>
+
+          <div class="h-track" id="track-recruit">
+            <div class="h-slide scroll-body">
+              <div class="container recruit-s1">
+                <div class="recruit-hero-box glow">
+                  <div class="recruit-hero-copy">
+                    <div class="badge" style="margin-bottom: 8px;">Tuyển thành viên · 01 / 02</div>
+                    <h3>Bạn đã sẵn sàng cầm máy &amp; kể chuyện cùng CYD Media chưa?</h3>
+                    <p>Yêu thích chụp ảnh, quay dựng video, viết kịch bản hay tự tin đứng trước ống kính làm MC? Dù chưa có nhiều kinh nghiệm, chỉ cần bạn có đam mê, CLB luôn sẵn sàng đồng hành để bạn thực chiến!</p>
+                  </div>
+                  <div class="recruit-hero-actions">
+                    <button type="button" class="btn btn-primary" onclick="stepHSlide('recruit', 1)">
+                      Xem 4 vị trí →
+                    </button>
+                  </div>
+                </div>
+
+                <div class="bts-block">
+                  <div class="bts-block-head">
+                    <strong>Behind The Scenes — Hậu trường tác nghiệp của team</strong>
+                  </div>
+                  <div class="bts-stage" id="btsStage" aria-roledescription="carousel" aria-label="Ảnh hậu trường CYD Media"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="h-slide scroll-body">
+              <div class="container">
+                <div class="section-head">
+                  <div class="eyebrow">Vị trí hoạt động · 02 / 02</div>
+                  <h3>Các mảng chuyên môn tại CYD Media</h3>
+                  <p>Chọn vị trí phù hợp với thế mạnh hoặc lĩnh vực bạn muốn trải nghiệm và rèn luyện cùng team.</p>
+                </div>
+
+                <div class="roles-grid">
+                  <div class="role-card glow glow-soft">
+                    <div class="role-num">Vị trí 01</div>
+                    <h4>Chụp ảnh, chỉnh ảnh</h4>
+                    <p>Ghi lại khoảnh khắc sự kiện, chân dung sinh viên và hậu kỳ màu sắc, ánh sáng cho các bộ ảnh của CLB.</p>
+                  </div>
+
+                  <div class="role-card glow glow-soft">
+                    <div class="role-num">Vị trí 02</div>
+                    <h4>Quay video, chỉnh sửa video</h4>
+                    <p>Thực hiện các góc quay sự kiện, clip TikTok, video recap và dựng phim hoàn chỉnh với nhịp điệu hiện đại.</p>
+                  </div>
+
+                  <div class="role-card glow glow-soft">
+                    <div class="role-num">Vị trí 03</div>
+                    <h4>Viết kịch bản, tạo content</h4>
+                    <p>Lên ý tưởng chủ đề, xây dựng kịch bản quay chụp và sáng tạo nội dung truyền thông trên các nền tảng số.</p>
+                  </div>
+
+                  <div class="role-card glow glow-soft">
+                    <div class="role-num">Vị trí 04</div>
+                    <h4>MC cho video</h4>
+                    <p>Dẫn dắt câu chuyện, phỏng vấn nhanh tại sự kiện và tương tác tự nhiên trước ống kính trong các sản phẩm video.</p>
+                  </div>
+                </div>
+
+                <div class="roles-cta-bar glow glow-soft">
+                  <span>Bạn đã chọn được vị trí phù hợp với mình?</span>
+                  <button type="button" class="btn btn-primary" onclick="openJoinModal()">
+                    Mở biểu mẫu đăng ký tham gia →
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="h-dots" id="dots-recruit">
+            <span class="h-dot active" onclick="goToHSlide('recruit', 0)"></span>
+            <span class="h-dot" onclick="goToHSlide('recruit', 1)"></span>
+          </div>
+        </div>
+      </section>
+
+      <!-- TRANG 5: ĐƠN VỊ -->
+      <section id="don-vi" class="full-section school-section">
+        <div class="bg-layer"></div>
+        <div class="scroll-body">
+          <div class="container">
+            <div class="school-card glow">
+              <div class="school-info">
+                <div class="label">Đơn vị</div>
+                <h4>Trường Cao đẳng Y tế Đồng Nai</h4>
+                <p style="margin-bottom: 8px;">Xuất phát từ Trường Tá viên Điều dưỡng từ trước 1975, ngày 07/10/1977 Trường Trung cấp Y tế Đồng Nai được Ủy ban nhân dân tỉnh Đồng Nai thành lập và đến ngày 01/02/2007 Bộ Giáo dục và Đào tạo quyết định nâng cấp thành lập Trường Cao đẳng Y tế.</p>
+                <p>Trải qua gần 50 năm xây dựng và phát triển vượt nhiều khó khăn, gian khổ đến nay Trường Cao đẳng Y tế Đồng Nai có nhiều bước tiến đáng kể trong sự nghiệp giáo dục đào tạo cán bộ y tế góp phần phục vụ chăm sóc tốt sức khỏe nhân dân trong tỉnh Đồng Nai và khu vực lân cận.</p>
+              </div>
+              <a id="school-page-link" href="https://www.facebook.com/people/Fanpage-Cao-%C4%90%E1%BA%B3ng-Y-T%E1%BA%BF-%C4%90%E1%BB%93ng-Nai/100057336884334/" target="_blank" rel="noopener" class="btn btn-outline">
+                Fanpage Trường Cao đẳng Y tế Đồng Nai
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <div class="section-footer">
+          <div class="container footer-wrap">
+            <div>© 2026 CYD Media — Trường CĐ Y tế Đồng Nai</div>
+            <div class="footer-links">
+              <a id="footer-media-link" href="https://cydmedia-web.github.io/album/" target="_blank" rel="noopener">Kho Phương Tiện</a>
+              <a id="footer-internal-link" href="https://cydmedia-web.github.io/cydmedia/" target="_blank" rel="noopener">Nội bộ</a>
+              <a id="footer-fb-link" href="https://www.facebook.com/61551879332776/" target="_blank" rel="noopener">Facebook</a>
+              <a id="footer-tt-link" href="https://www.tiktok.com/@cydmedia1?_r=1&_t=ZS-9BpXGUNsvNH" target="_blank" rel="noopener">TikTok</a>
+              <a id="footer-msg-link" href="https://m.me/61551879332776" target="_blank" rel="noopener">Messenger</a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- MODAL XÁC NHẬN SINH VIÊN TRƯỜNG -->
+  <div id="joinModal" class="modal-backdrop">
+    <div class="modal-dialog glow" role="dialog" aria-modal="true">
+      <button type="button" class="modal-close" aria-label="Đóng" onclick="closeJoinModal()">&times;</button>
+      <h3>Đăng ký tham gia CYD Media</h3>
+
+      <div id="stepQuestion">
+        <p class="modal-question">Bạn có đang là sinh viên của Trường Cao đẳng Y tế Đồng Nai không?</p>
+        <div class="radio-group">
+          <label class="radio-option">
+            <input type="radio" name="isStudent" value="yes" onchange="enableConfirmBtn()" />
+            <span>Có, mình đang là sinh viên của trường</span>
+          </label>
+          <label class="radio-option">
+            <input type="radio" name="isStudent" value="no" onchange="enableConfirmBtn()" />
+            <span>Không, mình không phải sinh viên của trường</span>
+          </label>
+        </div>
+        <button id="confirmJoinBtn" type="button" class="btn btn-primary" style="width: 100%; opacity: 0.5; pointer-events: none;" onclick="submitStudentCheck()">
+          Xác nhận
+        </button>
+      </div>
+
+      <div id="rejectNotice" class="reject-notice">
+        <h4>Cảm ơn bạn đã quan tâm đến CYD Media!</h4>
+        <p>Hiện tại CLB chỉ nhận thành viên đang là sinh viên học tại <strong>Trường Cao đẳng Y tế Đồng Nai</strong> nên chưa thể tiếp nhận đăng ký từ bên ngoài.</p>
+        <p>Rất trân trọng tình cảm của bạn và hẹn gặp lại qua các album ảnh, sản phẩm truyền thông của CLB!</p>
+        <div style="margin-top: 12px; display: flex; gap: 10px;">
+          <button type="button" class="btn btn-outline" style="flex: 1;" onclick="closeJoinModal()">Đóng</button>
+          <a id="modal-media-btn" href="https://cydmedia-web.github.io/album/" target="_blank" rel="noopener" class="btn btn-primary" style="flex: 1;">Kho Phương Tiện</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CỤM NÚT NỔI: TIKTOK, MESSENGER, FACEBOOK -->
+  <div class="floating-social">
+    <a id="fab-tiktok" href="https://www.tiktok.com/@cydmedia1?_r=1&_t=ZS-9BpXGUNsvNH" target="_blank" rel="noopener" class="fab-btn fab-tiktok" aria-label="TikTok CYD Media">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/>
+      </svg>
+    </a>
+
+    <a id="fab-messenger" href="https://m.me/61551879332776" target="_blank" rel="noopener" class="fab-btn fab-messenger" aria-label="Nhắn tin Messenger">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M12 2C6.36 2 2 6.13 2 11.7c0 2.91 1.19 5.44 3.14 7.17.16.13.26.35.27.57l.05 1.78c.04.57.61.94 1.13.71l1.98-.87c.17-.08.36-.1.55-.06.91.25 1.87.38 2.88.38 5.64 0 10-4.13 10-9.7C22 6.13 17.64 2 12 2zm5.98 7.49l-2.93 4.65c-.47.74-1.47.92-2.17.4l-2.34-1.75a.6.6 0 0 0-.72 0l-3.16 2.4c-.42.32-.97-.18-.69-.63l2.93-4.65c.47-.74 1.47-.92 2.17-.4l2.34 1.75c.21.16.51.16.72 0l3.16-2.4c.42-.32.97.18.69.63z"/>
+      </svg>
+    </a>
+
+    <a id="fab-facebook" href="https://www.facebook.com/61551879332776/" target="_blank" rel="noopener" class="fab-btn fab-facebook" aria-label="Fanpage Facebook">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M22 12c0-5.52-4.48-10-10-10S2 6.48 2 12c0 4.84 3.44 8.87 8 9.8V15H8v-3h2V9.5C10 7.57 11.57 6 13.5 6H16v3h-2c-.55 0-1 .45-1 1v2h3v3h-3v6.95c5.05-.5 9-4.76 9-9.95z"/>
+      </svg>
+    </a>
+  </div>
+
+  <script>
+    const MOBILE_BREAKPOINT = 780;
+    const REDUCED_MOTION = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    const CONFIG = {
+      mediaRepoUrl: "https://cydmedia-web.github.io/album/",
+      internalAppUrl: "https://cydmedia-web.github.io/cydmedia/",
+      memberFormUrl: "https://docs.google.com/forms/d/e/1FAIpQLSfp_05RiGMlmhyY8Su425AdbA9FlmD5H65sxdSGgp3fA4X2uQ/viewform?usp=send_form",
+      facebookPageUrl: "https://www.facebook.com/61551879332776/",
+      schoolPageUrl: "https://www.facebook.com/people/Fanpage-Cao-%C4%90%E1%BA%B3ng-Y-T%E1%BA%BF-%C4%90%E1%BB%93ng-Nai/100057336884334/",
+      messengerUrl: "https://m.me/61551879332776",
+      tiktokUrl: "https://www.tiktok.com/@cydmedia1?_r=1&_t=ZS-9BpXGUNsvNH",
+
+      // Mục "Hoạt động nổi bật" đọc dữ liệu từ tệp news.json (xem HUONG-DAN-CAP-NHAT-TIN.txt)
+      newsJsonUrl: "./news.json",
+      newsPlaceholder: "https://images.unsplash.com/photo-1492691527719-9d1e07e534b4?auto=format&fit=crop&w=1000&q=80",
+      // Dữ liệu dự phòng: chỉ hiện khi không đọc được news.json
+      newsFallback: [
+        { title: "Hoạt động mẫu 1 — hãy sửa trong news.json", date: "01/01/2026", image: "https://images.unsplash.com/photo-1542038784456-1ea8e935640e?auto=format&fit=crop&w=1000&q=80", link: "https://www.facebook.com/61551879332776/" },
+        { title: "Hoạt động mẫu 2 — hãy sửa trong news.json", date: "01/01/2026", image: "https://images.unsplash.com/photo-1516035069371-29a1b244cc32?auto=format&fit=crop&w=1000&q=80", link: "https://www.facebook.com/61551879332776/" },
+        { title: "Hoạt động mẫu 3 — hãy sửa trong news.json", date: "01/01/2026", image: "https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=1000&q=80", link: "https://www.facebook.com/61551879332776/" },
+        { title: "Hoạt động mẫu 4 — hãy sửa trong news.json", date: "01/01/2026", image: "https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&w=1000&q=80", link: "https://www.facebook.com/61551879332776/" }
+      ],
+
+      // 5 ảnh Behind The Scenes: chỉ cần up 5 ảnh tên bts1.jpg -> bts5.jpg vào nhánh main là tự thay ảnh mẫu
+      btsImages: [
+        {
+          local: "./bts1.jpg",
+          fallback: "https://images.unsplash.com/photo-1542038784456-1ea8e935640e?auto=format&fit=crop&w=700&q=80",
+          caption: "Bắt trọn khoảnh khắc sự kiện"
+        },
+        {
+          local: "./bts2.jpg",
+          fallback: "https://images.unsplash.com/photo-1516035069371-29a1b244cc32?auto=format&fit=crop&w=700&q=80",
+          caption: "Góc máy hậu trường của team"
+        },
+        {
+          local: "./bts3.jpg",
+          fallback: "https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=700&q=80",
+          caption: "Thảo luận ý tưởng & kịch bản"
+        },
+        {
+          local: "./bts4.jpg",
+          fallback: "https://images.unsplash.com/photo-1492691527719-9d1e07e534b4?auto=format&fit=crop&w=700&q=80",
+          caption: "Quay dựng video recap chương trình"
+        },
+        {
+          local: "./bts5.jpg",
+          fallback: "https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&w=700&q=80",
+          caption: "Hậu kỳ & hoàn thiện ấn phẩm"
+        }
+      ],
+
+      // HIỆU NĂNG: tự nhận biết máy yếu (ít nhân CPU hoặc ít RAM) để tắt viền sáng động
+      // autoLite: true là tự nhận biết máy yếu và dùng bản nhẹ (đang tắt); forceLite: true là luôn dùng bản nhẹ
+      performance: { autoLite: false, forceLite: false },
+
+      // Ảnh nền tự động ưu tiên file nội bộ trên nhánh main; nếu chưa up thì tự dùng ảnh mẫu Unsplash
+      backgrounds: {
+        // Bộ ảnh ngang cho máy tính: bg-pc-1.jpg -> bg-pc-5.jpg
+        desktop: {
+          hero:    { local: "./bg-pc-1.jpg", fallback: "https://images.unsplash.com/photo-1516035069371-29a1b244cc32?auto=format&fit=crop&w=1920&q=80" },
+          news:    { local: "./bg-pc-5.jpg", fallback: "https://images.unsplash.com/photo-1540575467063-178a50c2df87?auto=format&fit=crop&w=1920&q=80" },
+          about:   { local: "./bg-pc-2.jpg", fallback: "https://images.unsplash.com/photo-1492691527719-9d1e07e534b4?auto=format&fit=crop&w=1920&q=80" },
+          recruit: { local: "./bg-pc-3.jpg", fallback: "https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=1920&q=80" },
+          school:  { local: "./bg-pc-4.jpg", fallback: "https://images.unsplash.com/photo-1562774053-701939374585?auto=format&fit=crop&w=1920&q=80" }
+        },
+        // Bộ ảnh dọc riêng cho điện thoại: bg-mb-1.jpg -> bg-mb-5.jpg
+        mobile: {
+          hero:    { local: "./bg-mb-1.jpg", fallback: "https://images.unsplash.com/photo-1516035069371-29a1b244cc32?auto=format&fit=crop&w=900&h=1600&q=80" },
+          news:    { local: "./bg-mb-5.jpg", fallback: "https://images.unsplash.com/photo-1540575467063-178a50c2df87?auto=format&fit=crop&w=900&h=1600&q=80" },
+          about:   { local: "./bg-mb-2.jpg", fallback: "https://images.unsplash.com/photo-1492691527719-9d1e07e534b4?auto=format&fit=crop&w=900&h=1600&q=80" },
+          recruit: { local: "./bg-mb-3.jpg", fallback: "https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=900&h=1600&q=80" },
+          school:  { local: "./bg-mb-4.jpg", fallback: "https://images.unsplash.com/photo-1562774053-701939374585?auto=format&fit=crop&w=900&h=1600&q=80" }
+        }
+      }
+    };
+
+    /* Bản nhẹ: tắt viền sáng động trên máy yếu (ít nhân CPU hoặc ít RAM) */
+    const LITE = !!(CONFIG.performance.forceLite || (CONFIG.performance.autoLite && (
+      (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4) ||
+      (navigator.deviceMemory && navigator.deviceMemory <= 4)
+    )));
+    if (LITE) document.documentElement.classList.add("lite");
+
+    /* ================= ẢNH NỀN ================= */
+    let currentBgMode = null;
+
+    function applyBackgrounds() {
+      const mode = window.innerWidth <= MOBILE_BREAKPOINT ? "mobile" : "desktop";
+      if (mode === currentBgMode) return;
+      currentBgMode = mode;
+
+      const set = CONFIG.backgrounds[mode];
+      const sectionBgMap = {
+        "trang-chu": set.hero,
+        "hoat-dong": set.news,
+        "gioi-thieu": set.about,
+        "tuyen-thanh-vien": set.recruit,
+        "don-vi": set.school
+      };
+
+      Object.entries(sectionBgMap).forEach(([id, item]) => {
+        const section = document.getElementById(id);
+        const el = section ? (section.querySelector(":scope > .bg-layer") || section) : null;
+        if (!el || !item) return;
+        const probe = new Image();
+        probe.onload = () => { el.style.backgroundImage = `url('${item.local}')`; };
+        probe.onerror = () => { el.style.backgroundImage = `url('${item.fallback}')`; };
+        probe.src = item.local;
+      });
+
+      renderNews();
+    }
+
+
+    /* ================= LƯỚT NGANG TRONG TRANG ================= */
+    const hSlideState = {
+      about: { index: 0, total: 2 },
+      recruit: { index: 0, total: 2 }
+    };
+
+    function goToHSlide(name, idx) {
+      const state = hSlideState[name];
+      if (!state) return;
+      const clamped = Math.max(0, Math.min(state.total - 1, idx));
+      state.index = clamped;
+
+      const track = document.getElementById(`track-${name}`);
+      if (track) track.style.transform = `translateX(-${clamped * 100}%)`;
+
+      const wrapper = document.querySelector(`[data-carousel="${name}"]`);
+      if (wrapper) {
+        const prevBtn = wrapper.querySelector(".h-nav-arrow.prev");
+        const nextBtn = wrapper.querySelector(".h-nav-arrow.next");
+        if (prevBtn) prevBtn.classList.toggle("hidden", clamped === 0);
+        if (nextBtn) nextBtn.classList.toggle("hidden", clamped === state.total - 1);
+      }
+
+      document.querySelectorAll(`#dots-${name} .h-dot`).forEach((d, i) => d.classList.toggle("active", i === clamped));
+    }
+
+    function stepHSlide(name, delta) {
+      const state = hSlideState[name];
+      if (!state) return;
+      goToHSlide(name, state.index + delta);
+    }
+
+    /* ================= BEHIND THE SCENES (ảnh giữa to, hai bên lộ 1/4, tự chạy mỗi 2 giây) ================= */
+    const BTS_INTERVAL = 2000;
+    let btsIndex = 0;
+    let btsTimer = null;
+    let btsHover = false;
+    let btsCards = [];
+
+    function btsLayout() {
+      const n = btsCards.length;
+      if (!n) return;
+      const half = Math.floor(n / 2);
+      btsCards.forEach((card, i) => {
+        let d = (((i - btsIndex) % n) + n) % n;
+        if (d > half) d -= n;
+        const pos = Math.abs(d) >= 2 ? (d > 0 ? 2 : -2) : d;
+        card.dataset.pos = String(pos);
+        card.setAttribute("aria-hidden", pos === 0 ? "false" : "true");
+      });
+    }
+
+    function btsGo(i) {
+      const n = btsCards.length;
+      if (!n) return;
+      btsIndex = ((i % n) + n) % n;
+      btsLayout();
+    }
+
+    function btsStep(delta) {
+      btsGo(btsIndex + delta);
+    }
+
+    function btsShouldRun() {
+      return !REDUCED_MOTION
+        && !btsHover
+        && !document.hidden
+        && sections[currentPage]
+        && sections[currentPage].id === "tuyen-thanh-vien"
+        && hSlideState.recruit.index === 0
+        && !isModalOpen()
+        && !isMenuOpen();
+    }
+
+    function restartBtsTimer() {
+      if (btsTimer) clearInterval(btsTimer);
+      btsTimer = setInterval(() => { if (btsShouldRun()) btsStep(1); }, BTS_INTERVAL);
+    }
+
+    function initBts() {
+      const stage = document.getElementById("btsStage");
+      if (!stage) return;
+
+      stage.innerHTML = CONFIG.btsImages.map((item, i) => `
+        <div class="bts-card" data-i="${i}">
+          <img src="${item.local}" onerror="this.onerror=null;this.src='${item.fallback}';" alt="${item.caption}" draggable="false" />
+          <div class="bts-caption">${item.caption}</div>
+        </div>
+      `).join("");
+      btsCards = Array.from(stage.querySelectorAll(".bts-card"));
+      btsLayout();
+
+      let sx = 0, sy = 0, down = false;
+
+      stage.addEventListener("pointerdown", (e) => {
+        down = true;
+        sx = e.clientX;
+        sy = e.clientY;
+      });
+      stage.addEventListener("pointercancel", () => { down = false; });
+      stage.addEventListener("pointerup", (e) => {
+        if (!down) return;
+        down = false;
+        const dx = e.clientX - sx;
+        const dy = e.clientY - sy;
+        if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) {
+          btsStep(dx < 0 ? 1 : -1);
+        } else if (Math.abs(dx) < 10 && Math.abs(dy) < 10) {
+          const card = e.target.closest(".bts-card");
+          if (card && card.dataset.pos !== "0") btsGo(Number(card.dataset.i));
+        }
+        restartBtsTimer();
+      });
+
+      /* Chỉ tạm dừng khi rê chuột (không áp dụng cho cảm ứng để ảnh không bị đứng trên điện thoại) */
+      stage.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") btsHover = true; });
+      stage.addEventListener("pointerleave", (e) => {
+        if (e.pointerType === "mouse") { btsHover = false; restartBtsTimer(); }
+      });
+
+      restartBtsTimer();
+    }
+
+    /* ================= HOẠT ĐỘNG NỔI BẬT ================= */
+    let newsData = [];
+    let newsShown = [];
+    let newsIndex = 0;
+    let newsTimer = null;
+
+    function normalizeNews(raw) {
+      if (!Array.isArray(raw)) return [];
+      return raw
+        .map((x) => ({
+          title: String((x && x.title) || "").trim(),
+          date: String((x && x.date) || "").trim(),
+          image: String((x && x.image) || "").trim(),
+          link: /^https?:\/\//i.test(String((x && x.link) || "").trim()) ? String(x.link).trim() : ""
+        }))
+        .filter((x) => x.title)
+        .slice(0, 6);
+    }
+
+    async function loadNews() {
+      let items = null;
+      try {
+        const res = await fetch(CONFIG.newsJsonUrl, { cache: "no-cache" });
+        if (res.ok) items = normalizeNews(await res.json());
+      } catch (err) {
+        items = null;
+      }
+      if (!items || !items.length) items = normalizeNews(CONFIG.newsFallback);
+      newsData = items;
+      renderNews();
+    }
+
+    function renderNews() {
+      const slidesEl = document.getElementById("newsSlides");
+      const itemsEl = document.getElementById("newsItems");
+      const dotsEl = document.getElementById("newsDots");
+      if (!slidesEl || !itemsEl || !dotsEl || !newsData.length) return;
+
+      const limit = window.innerWidth <= MOBILE_BREAKPOINT ? 4 : 5;
+      newsShown = newsData.slice(0, limit);
+      slidesEl.textContent = "";
+      itemsEl.textContent = "";
+      dotsEl.textContent = "";
+
+      newsShown.forEach((item, i) => {
+        const slide = document.createElement("a");
+        slide.className = "news-slide";
+        slide.setAttribute("aria-label", item.title);
+        if (item.link) {
+          slide.href = item.link;
+          slide.target = "_blank";
+          slide.rel = "noopener";
+        }
+        const img = new Image();
+        img.alt = item.title;
+        img.decoding = "async";
+        img.loading = i === 0 ? "eager" : "lazy";
+        img.onerror = () => {
+          if (img.dataset.fb === "1") return;
+          img.dataset.fb = "1";
+          img.src = CONFIG.newsPlaceholder;
+        };
+        img.src = item.image || CONFIG.newsPlaceholder;
+        slide.appendChild(img);
+        slidesEl.appendChild(slide);
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "news-item";
+        const t = document.createElement("span");
+        t.className = "news-item-title";
+        t.textContent = item.title;
+        const d = document.createElement("span");
+        d.className = "news-item-date";
+        d.textContent = item.date;
+        btn.appendChild(t);
+        btn.appendChild(d);
+        btn.addEventListener("click", () => selectNews(i, true));
+        itemsEl.appendChild(btn);
+
+        const dot = document.createElement("span");
+        dot.className = "news-dot";
+        dot.addEventListener("click", () => selectNews(i, true));
+        dotsEl.appendChild(dot);
+      });
+
+      selectNews(Math.min(newsIndex, newsShown.length - 1), false);
+    }
+
+    function selectNews(i, manual) {
+      if (!newsShown.length) return;
+      newsIndex = (i + newsShown.length) % newsShown.length;
+      const item = newsShown[newsIndex];
+
+      document.querySelectorAll("#newsSlides .news-slide").forEach((el, k) => el.classList.toggle("active", k === newsIndex));
+      document.querySelectorAll("#newsItems .news-item").forEach((el, k) => el.classList.toggle("active", k === newsIndex));
+      document.querySelectorAll("#newsDots .news-dot").forEach((el, k) => el.classList.toggle("active", k === newsIndex));
+
+      document.getElementById("newsCapTitle").textContent = item.title;
+      const link = document.getElementById("newsCapLink");
+      link.href = item.link || CONFIG.facebookPageUrl;
+
+      if (manual) startNewsTimer();
+    }
+
+    function stepNews(delta) {
+      selectNews(newsIndex + delta, true);
+    }
+
+    function startNewsTimer() {
+      stopNewsTimer();
+      if (REDUCED_MOTION || newsShown.length < 2) return;
+      if (sections[currentPage] && sections[currentPage].id !== "hoat-dong") return;
+      newsTimer = setInterval(() => selectNews(newsIndex + 1, false), 5500);
+    }
+
+    function stopNewsTimer() {
+      if (newsTimer) clearInterval(newsTimer);
+      newsTimer = null;
+    }
+
+    /* ================= CUỘN CỐ ĐỊNH TỪNG TRANG ================= */
+    const sections = document.querySelectorAll(".full-section");
+    const pagesEl = document.getElementById("pages");
+    const navAnchors = document.querySelectorAll("#topNav a, #menuPanel a");
+    const sideDots = document.querySelectorAll("#sideDots span");
+    const scrollHint = document.getElementById("scrollHint");
+    let currentPage = 0;
+    let isAnimating = false;
+    let lockTimer = null;
+
+    function setAppHeight() {
+      document.documentElement.style.setProperty("--app-h", window.innerHeight + "px");
+    }
+
+    function applyPageTransform(animate) {
+      pagesEl.style.transition = animate ? "" : "none";
+      pagesEl.style.transform = `translate3d(0, ${-currentPage * window.innerHeight}px, 0)`;
+      if (!animate) {
+        void pagesEl.offsetHeight;
+        pagesEl.style.transition = "";
+      }
+    }
+
+    function updateIndicators(index) {
+      navAnchors.forEach((a) => a.classList.toggle("active", Number(a.dataset.index) === index));
+      sideDots.forEach((dot, i) => dot.classList.toggle("active", i === index));
+      sections.forEach((s, i) => s.classList.toggle("is-active", i === index));
+
+      const last = index === sections.length - 1;
+      scrollHint.classList.toggle("hidden", last);
+      document.body.classList.toggle("is-last-page", last);
+
+      if (sections[index].id === "hoat-dong") startNewsTimer();
+      else stopNewsTimer();
+    }
+
+    function goToPage(index) {
+      if (index < 0 || index >= sections.length) return;
+      closeMenu();
+      const changed = index !== currentPage;
+      currentPage = index;
+      updateIndicators(currentPage);
+      if (!changed) return;
+
+      isAnimating = true;
+      applyPageTransform(true);
+      clearTimeout(lockTimer);
+      lockTimer = setTimeout(() => { isAnimating = false; }, REDUCED_MOTION ? 60 : 820);
+    }
+
+    /* ================= MENU 3 GẠCH (điện thoại) ================= */
+    const menuBtn = document.getElementById("menuBtn");
+    const menuPanel = document.getElementById("menuPanel");
+    const menuBackdrop = document.getElementById("menuBackdrop");
+
+    function isMenuOpen() {
+      return menuPanel.classList.contains("open");
+    }
+
+    function openMenu() {
+      menuPanel.classList.add("open");
+      menuBackdrop.classList.add("open");
+      menuBtn.classList.add("open");
+      menuBtn.setAttribute("aria-expanded", "true");
+    }
+
+    function closeMenu() {
+      menuPanel.classList.remove("open");
+      menuBackdrop.classList.remove("open");
+      menuBtn.classList.remove("open");
+      menuBtn.setAttribute("aria-expanded", "false");
+    }
+
+    function toggleMenu() {
+      if (isMenuOpen()) closeMenu(); else openMenu();
+    }
+
+    function isModalOpen() {
+      return document.getElementById("joinModal").classList.contains("active");
+    }
+
+    /* Nếu vùng nội dung đang cuộn được (màn hình thấp), ưu tiên cuộn nội dung trước khi sang trang khác */
+    function scrollInfo(target) {
+      const sb = target && target.closest ? target.closest(".scroll-body") : null;
+      if (!sb) return null;
+      const overflow = sb.scrollHeight - sb.clientHeight > 2;
+      return {
+        overflow,
+        atTop: sb.scrollTop <= 1,
+        atBottom: sb.scrollTop + sb.clientHeight >= sb.scrollHeight - 2
+      };
+    }
+
+    function activeCarouselName() {
+      const el = sections[currentPage] && sections[currentPage].querySelector("[data-carousel]");
+      return el ? el.getAttribute("data-carousel") : null;
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      setAppHeight();
+      applyPageTransform(false);
+      applyBackgrounds();
+      initBts();
+      loadNews();
+      updateIndicators(0);
+
+      const brandImg = document.querySelector("#brandLogo img");
+      if (brandImg && brandImg.complete && brandImg.naturalWidth > 0) {
+        document.getElementById("brandLogo").classList.add("has-img");
+      }
+
+      ["card-media-btn", "footer-media-link", "modal-media-btn"].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.href = CONFIG.mediaRepoUrl;
+      });
+      ["header-internal-btn", "footer-internal-link"].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.href = CONFIG.internalAppUrl;
+      });
+      ["footer-fb-link", "fab-facebook"].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.href = CONFIG.facebookPageUrl;
+      });
+      const schoolEl = document.getElementById("school-page-link");
+      if (schoolEl) schoolEl.href = CONFIG.schoolPageUrl;
+      ["footer-tt-link", "fab-tiktok"].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.href = CONFIG.tiktokUrl;
+      });
+      ["fab-messenger", "footer-msg-link"].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.href = CONFIG.messengerUrl;
+      });
+      const newsMore = document.getElementById("newsMore");
+      if (newsMore) newsMore.href = CONFIG.facebookPageUrl;
+
+      /* Điều hướng bằng menu, logo, chấm bên phải, mũi tên */
+      document.querySelectorAll("a[data-index]").forEach((a) => {
+        a.addEventListener("click", (e) => {
+          e.preventDefault();
+          goToPage(Number(a.dataset.index));
+        });
+      });
+      sideDots.forEach((dot) => dot.addEventListener("click", () => goToPage(Number(dot.dataset.index))));
+      scrollHint.addEventListener("click", () => goToPage(currentPage + 1));
+      menuBtn.addEventListener("click", toggleMenu);
+      menuBackdrop.addEventListener("click", closeMenu);
+
+      /* Tạm dừng tự chuyển ảnh khi rê chuột vào khung ảnh */
+      const feature = document.getElementById("newsFeature");
+      feature.addEventListener("mouseenter", stopNewsTimer);
+      feature.addEventListener("mouseleave", () => { if (sections[currentPage].id === "hoat-dong") startNewsTimer(); });
+
+      /* Con lăn chuột */
+      window.addEventListener("wheel", (e) => {
+        if (isModalOpen() || isMenuOpen()) return;
+        if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+        if (Math.abs(e.deltaY) < 12) return;
+
+        const info = scrollInfo(e.target);
+        if (info && info.overflow) {
+          if (e.deltaY > 0 && !info.atBottom) return;
+          if (e.deltaY < 0 && !info.atTop) return;
+        }
+        if (isAnimating) return;
+        goToPage(currentPage + (e.deltaY > 0 ? 1 : -1));
+      }, { passive: true });
+
+      /* Vuốt cảm ứng */
+      let tx = 0, ty = 0, zone = null, tInfo = null;
+
+      window.addEventListener("touchstart", (e) => {
+        tx = e.touches[0].clientX;
+        ty = e.touches[0].clientY;
+        zone = e.target.closest("#btsStage") ? "bts" : (e.target.closest("#newsFeature") ? "news" : null);
+        tInfo = scrollInfo(e.target);
+      }, { passive: true });
+
+      window.addEventListener("touchend", (e) => {
+        if (isModalOpen() || isMenuOpen()) return;
+
+        const dx = tx - e.changedTouches[0].clientX;
+        const dy = ty - e.changedTouches[0].clientY;
+
+        if (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 40) {
+          if (zone === "bts") return;
+          if (zone === "news") { stepNews(dx > 0 ? 1 : -1); return; }
+          const name = activeCarouselName();
+          if (name) stepHSlide(name, dx > 0 ? 1 : -1);
+          return;
+        }
+
+        if (isAnimating) return;
+        if (Math.abs(dy) < 40 || Math.abs(dy) < Math.abs(dx)) return;
+
+        if (tInfo && tInfo.overflow) {
+          if (dy > 0 && !tInfo.atBottom) return;
+          if (dy < 0 && !tInfo.atTop) return;
+        }
+        goToPage(currentPage + (dy > 0 ? 1 : -1));
+      }, { passive: true });
+
+      /* Bàn phím */
+      window.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+          closeMenu();
+          if (isModalOpen()) closeJoinModal();
+          return;
+        }
+        if (isModalOpen() || isMenuOpen()) return;
+        if (e.key === "ArrowDown" || e.key === "PageDown") {
+          e.preventDefault();
+          if (!isAnimating) goToPage(currentPage + 1);
+        } else if (e.key === "ArrowUp" || e.key === "PageUp") {
+          e.preventDefault();
+          if (!isAnimating) goToPage(currentPage - 1);
+        } else if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+          const delta = e.key === "ArrowRight" ? 1 : -1;
+          const name = activeCarouselName();
+          if (name) stepHSlide(name, delta);
+          else if (sections[currentPage].id === "hoat-dong") stepNews(delta);
+        }
+      });
+
+      window.addEventListener("resize", () => {
+        setAppHeight();
+        applyPageTransform(false);
+        applyBackgrounds();
+        if (window.innerWidth > MOBILE_BREAKPOINT) closeMenu();
+      });
+    });
+
+    /* ================= HỘP XÁC NHẬN SINH VIÊN ================= */
+    const joinModal = document.getElementById("joinModal");
+    const stepQuestion = document.getElementById("stepQuestion");
+    const rejectNotice = document.getElementById("rejectNotice");
+    const confirmBtn = document.getElementById("confirmJoinBtn");
+
+    function openJoinModal() {
+      document.querySelectorAll('input[name="isStudent"]').forEach((r) => { r.checked = false; });
+      confirmBtn.style.opacity = "0.5";
+      confirmBtn.style.pointerEvents = "none";
+      stepQuestion.style.display = "block";
+      rejectNotice.style.display = "none";
+      joinModal.classList.add("active");
+    }
+
+    function closeJoinModal() {
+      joinModal.classList.remove("active");
+    }
+
+    joinModal.addEventListener("click", (e) => {
+      if (e.target === joinModal) closeJoinModal();
+    });
+
+    function enableConfirmBtn() {
+      confirmBtn.style.opacity = "1";
+      confirmBtn.style.pointerEvents = "auto";
+    }
+
+    function submitStudentCheck() {
+      const selected = document.querySelector('input[name="isStudent"]:checked');
+      if (!selected) return;
+
+      if (selected.value === "yes") {
+        window.open(CONFIG.memberFormUrl, "_blank", "noopener");
+        closeJoinModal();
+      } else {
+        stepQuestion.style.display = "none";
+        rejectNotice.style.display = "block";
+      }
+    }
+  </script>
+  <script src="https://cydmedia-web.github.io/effect/noel.js" defer></script>
+</body>
+</html>
