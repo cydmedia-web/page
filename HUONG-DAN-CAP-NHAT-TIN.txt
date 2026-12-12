@@ -1,0 +1,57 @@
+HƯỚNG DẪN CẬP NHẬT MỤC "HOẠT ĐỘNG NỔI BẬT"
+==========================================
+
+Mục này đọc dữ liệu từ tệp news.json nằm cùng thư mục với index.html.
+Anh chỉ cần sửa news.json, không cần đụng vào index.html.
+
+1) CẤU TRÚC MỖI HOẠT ĐỘNG
+--------------------------
+{
+  "title": "Tên hoạt động (ngắn gọn)",
+  "date": "11/12/2026",
+  "image": "./news/ten-anh.jpg",
+  "link": "https://www.facebook.com/...đường dẫn bài đăng..."
+}
+
+- title : tên hiển thị trong danh sách và trên ảnh lớn.
+- date  : ngày, viết đúng dạng chữ anh muốn hiện (ví dụ 11/12/2026).
+- image : đường dẫn ảnh. Có 2 cách:
+          a) Ảnh up lên GitHub, ví dụ "./news/le-tot-nghiep.jpg"
+          b) Link ảnh trên mạng (bắt đầu bằng https://)
+          Để trống "" thì trang tự dùng ảnh mẫu.
+- link  : link bài đăng Facebook. Bấm vào ảnh hoặc chữ "Xem bài viết"
+          sẽ mở link này. Để trống "" thì mở trang Facebook của CLB.
+
+2) THÊM HOẠT ĐỘNG MỚI TRÊN GITHUB (không cần phần mềm)
+-------------------------------------------------------
+Bước 1. Mở kho (repo) của web trên GitHub, bấm vào tệp news.json.
+Bước 2. Bấm biểu tượng cây bút (Edit this file).
+Bước 3. Sao chép nguyên một khối từ dấu { đến dấu } của một hoạt động,
+        dán lên ĐẦU danh sách (ngay sau dấu [ đầu tiên), sửa lại nội dung.
+        Nhớ có dấu phẩy "," sau dấu } nếu phía dưới vẫn còn hoạt động khác.
+Bước 4. Bấm "Commit changes". Đợi khoảng 1 đến 2 phút, tải lại trang web.
+
+Hoạt động nào nằm trên cùng sẽ hiện đầu tiên.
+Trang chỉ hiện tối đa 5 hoạt động trên máy tính, 4 hoạt động trên điện thoại.
+
+3) THÊM ẢNH
+-----------
+Tạo thư mục "news" trong kho GitHub (Add file > Upload files, gõ news/ trước
+tên tệp), up ảnh vào đó. Nên dùng ảnh ngang tỉ lệ 16:10, rộng khoảng 1000 đến
+1400 px, dung lượng dưới 300 KB cho tải nhanh.
+Tên ảnh nên viết không dấu, không khoảng trắng: le-tot-nghiep.jpg
+
+4) LỖI THƯỜNG GẶP
+-----------------
+- Trang hiện chữ "Hoạt động mẫu": tệp news.json bị lỗi cú pháp hoặc chưa up lên.
+  Hãy kiểm tra lại dấu phẩy, dấu ngoặc kép, rồi dán nội dung vào
+  https://jsonlint.com để được chỉ ra dòng bị lỗi.
+- Ảnh không hiện: sai tên ảnh hoặc sai chữ hoa/chữ thường. GitHub phân biệt
+  hoa thường (Anh.jpg khác anh.jpg).
+- Sửa xong chưa thấy đổi: nhấn Ctrl + F5 (máy tính) hoặc mở bằng tab ẩn danh.
+
+5) ẢNH NỀN MỚI
+--------------
+Trang Hoạt động nổi bật dùng thêm 2 ảnh nền:
+  bg-pc-5.jpg (máy tính, ngang)  và  bg-mb-5.jpg (điện thoại, dọc)
+Chưa up thì trang tự dùng ảnh mẫu.
